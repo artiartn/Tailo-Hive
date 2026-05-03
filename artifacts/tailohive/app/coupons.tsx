@@ -19,9 +19,10 @@ export default function CouponsScreen() {
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
 
   const filtered = COUPONS.filter((c) => {
-    if (activeTab === 0) return c.status === "available";
-    if (activeTab === 1) return c.status === "used";
-    return c.status === "expired";
+    const s = c.status as string;
+    if (activeTab === 0) return s === "available";
+    if (activeTab === 1) return s === "used";
+    return s === "expired";
   });
 
   const copyCode = (code: string) => {

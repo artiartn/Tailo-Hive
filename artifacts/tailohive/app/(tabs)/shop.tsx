@@ -169,6 +169,7 @@ export default function ShopScreen() {
         data={PET_TYPES}
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={{ backgroundColor: "#FFFFFF" }}
         contentContainerStyle={styles.petChips}
         keyExtractor={(i) => i.id}
         renderItem={({ item }) => (
@@ -190,6 +191,7 @@ export default function ShopScreen() {
         data={CATEGORIES}
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={{ backgroundColor: "#FFFFFF" }}
         contentContainerStyle={styles.catRow}
         keyExtractor={(i) => i}
         renderItem={({ item }) => (

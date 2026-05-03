@@ -81,12 +81,12 @@ export const MOCK_PRODUCTS = [
     id: "p6", name: "Zymox Pet Ear Solution", brand: "Zymox", brand_id: "b6",
     price: 1199, original_price: 1499, discount_pct: 20, rating: 4.8, review_count: 567,
     images: ["https://picsum.photos/seed/ear1/400/400"],
-    is_wishlisted: false, is_flash_sale: false, stock: 30, category_id: "c4", pet_types: ["dog", "cat"],
+    is_wishlisted: false, is_flash_sale: false, stock: 0, category_id: "c4", pet_types: ["dog", "cat"],
     description: "Enzymatic ear cleanser for dogs and cats. Soothes irritated ears.",
     ingredients: "Lacoperoxidase, lysozyme, lactoperoxidase",
     how_to_use: "Apply 4-5 drops into ear canal, massage gently.",
     variants: [
-      { id: "v13", variant_type: "Size", variant_value: "30ml", price_modifier: 0, stock: 20 },
+      { id: "v13", variant_type: "Size", variant_value: "30ml", price_modifier: 0, stock: 0 },
     ],
     reviews: [],
   },
@@ -151,6 +151,24 @@ export const MOCK_USER = {
 };
 
 export const MOCK_POSTS = [
+  {
+    id: "post0",
+    user_id: "u1",
+    user_name: "Rohan Mehta",
+    user_handle: "@rohan_pets",
+    user_avatar: "https://picsum.photos/seed/user1/200/200",
+    pet_id: "pet1",
+    pet_name: "Max",
+    type: "photo" as const,
+    caption: "Max discovered the beach today and couldn't stop running! 🐕🌊 The joy on his face was priceless. #GoldenRetriever #BeachDay #DogLife #PawCommunity",
+    media_urls: ["https://picsum.photos/seed/mypost1/600/500"],
+    hashtags: ["GoldenRetriever", "BeachDay", "DogLife"],
+    like_count: 312,
+    comment_count: 34,
+    is_liked: false,
+    is_bookmarked: false,
+    created_at: "2024-01-21T07:00:00Z",
+  },
   {
     id: "post1",
     user_id: "u2",

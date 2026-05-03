@@ -15,15 +15,15 @@ const SPECS = [
   { label: "Price", keyA: `₹${PRODUCT_A.price}`, keyB: `₹${PRODUCT_B.price}`, compare: true },
   { label: "Rating", keyA: `${PRODUCT_A.rating ?? 4.3}★`, keyB: `${PRODUCT_B.rating ?? 4.1}★`, compare: true },
   { label: "Reviews", keyA: `${PRODUCT_A.review_count ?? 342}`, keyB: `${PRODUCT_B.review_count ?? 189}` },
-  { label: "Weight", keyA: PRODUCT_A.weight ?? "3kg", keyB: PRODUCT_B.weight ?? "1.5kg" },
+  { label: "Weight", keyA: "3kg", keyB: "1.5kg" },
   { label: "Age Group", keyA: "Adult", keyB: "Puppy/Adult" },
-  { label: "In Stock", keyA: PRODUCT_A.in_stock ? "Yes" : "No", keyB: PRODUCT_B.in_stock ? "Yes" : "No" },
+  { label: "In Stock", keyA: (PRODUCT_A.stock ?? 0) > 0 ? "Yes" : "No", keyB: (PRODUCT_B.stock ?? 0) > 0 ? "Yes" : "No" },
   { label: "Free Delivery", keyA: PRODUCT_A.price >= 499 ? "Yes" : "No", keyB: PRODUCT_B.price >= 499 ? "Yes" : "No" },
 ];
 
 export default function ProductCompareScreen() {
   const insets = useSafeAreaInsets();
-  const { addToCart } = useCart();
+  const { addItem: addToCart } = useCart();
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom + 80;
 
@@ -100,7 +100,7 @@ export default function ProductCompareScreen() {
       <View style={[styles.actionsBar, { paddingBottom: insets.bottom + (Platform.OS === "web" ? 16 : 0) }]}>
         <TouchableOpacity
           style={styles.addCartBtn}
-          onPress={() => addToCart({ id: PRODUCT_A.id + "-cmp", product: PRODUCT_A, quantity: 1 })}
+          onPress={() => addToCart({ product_id: PRODUCT_A.id, product_name: PRODUCT_A.name, product_image: PRODUCT_A.images[0], brand: PRODUCT_A.brand, price: PRODUCT_A.price, quantity: 1 })}
         >
           <Ionicons name="bag-add-outline" size={16} color="#FFFFFF" />
           <Text style={styles.addCartBtnText}>Add A</Text>
@@ -111,7 +111,7 @@ export default function ProductCompareScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.addCartBtn}
-          onPress={() => addToCart({ id: PRODUCT_B.id + "-cmp", product: PRODUCT_B, quantity: 1 })}
+          onPress={() => addToCart({ product_id: PRODUCT_B.id, product_name: PRODUCT_B.name, product_image: PRODUCT_B.images[0], brand: PRODUCT_B.brand, price: PRODUCT_B.price, quantity: 1 })}
         >
           <Ionicons name="bag-add-outline" size={16} color="#FFFFFF" />
           <Text style={styles.addCartBtnText}>Add B</Text>

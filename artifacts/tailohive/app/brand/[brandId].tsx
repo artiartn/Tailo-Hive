@@ -93,9 +93,9 @@ export default function BrandScreen() {
             activeOpacity={0.9}
           >
             <Image source={{ uri: item.images[0] }} style={styles.productImg} contentFit="cover" />
-            {item.discount_percent > 0 && (
+            {item.discount_pct > 0 && (
               <View style={styles.discountBadge}>
-                <Text style={styles.discountText}>{item.discount_percent}% OFF</Text>
+                <Text style={styles.discountText}>{item.discount_pct}% OFF</Text>
               </View>
             )}
             <View style={styles.productInfo}>

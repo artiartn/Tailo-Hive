@@ -130,3 +130,14 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 - **Animations**: `useNativeDriver: false` for all Animated (web limitation)
 - **Navigation**: Expo Router with `router.push(path as any)` for dynamic routes
 - **Shadow**: Use `boxShadow` (not deprecated `shadow*` props)
+- **Cart addItem**: `{ product_id, product_name, product_image, brand, price, quantity, variant? }` — no `id` field
+- **Species cast**: Use `formSpecies as "dog" | "cat"` when converting from string state
+- **Mock field names**: Products use `discount_pct` (not `discount_percent`), `stock` (not `in_stock`); Pets use `avatar_url` (not `photo_url`), `age_months`/`weight_kg` (not `age`/`weight`)
+
+### Theme
+- **ThemeContext**: `contexts/ThemeContext.tsx` — LIGHT/DARK palettes, AsyncStorage persistence, `useTheme()` hook
+- `ThemeProvider` wraps all providers in `_layout.tsx`
+- Colors from `useTheme()`: `colors.bg`, `colors.card`, `colors.text`, `colors.sub`, etc.
+
+### Completed Batches
+- **Batch 6**: Google/Apple direct login, Phone modal, OTP phone param, Forgot Password modal, ThemeContext + dark mode, community user-profile nav, post comments + like toggle, checkout stepper + wallet + coupon, Notify Me on OOS, TailPoints redeem, shop FlatList backgrounds, TS type cleanup (0 errors)

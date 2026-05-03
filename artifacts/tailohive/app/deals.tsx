@@ -43,13 +43,13 @@ function CountdownTimer({ endsAt }: { endsAt: number }) {
 
 export default function DealsScreen() {
   const insets = useSafeAreaInsets();
-  const { addToCart } = useCart();
+  const { addItem: addToCart } = useCart();
   const [activeCategory, setActiveCategory] = useState("flash");
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom + 24;
   const flashEnds = Date.now() + 2 * 60 * 60 * 1000 + 35 * 60 * 1000;
 
-  const deals = MOCK_PRODUCTS.filter((p) => p.discount_percent > 0).slice(0, 8);
+  const deals = MOCK_PRODUCTS.filter((p) => p.discount_pct > 0).slice(0, 8);
   const allProducts = deals.length > 0 ? deals : MOCK_PRODUCTS.slice(0, 8);
 
   return (
@@ -126,9 +126,9 @@ export default function DealsScreen() {
             activeOpacity={0.9}
           >
             <Image source={{ uri: item.images[0] }} style={styles.dealImg} contentFit="cover" />
-            {item.discount_percent > 0 ? (
+            {item.discount_pct > 0 ? (
               <View style={styles.discountBadge}>
-                <Text style={styles.discountText}>{item.discount_percent}% OFF</Text>
+                <Text style={styles.discountText}>{item.discount_pct}% OFF</Text>
               </View>
             ) : (
               <View style={[styles.discountBadge, { backgroundColor: "#263238" }]}>
@@ -146,7 +146,7 @@ export default function DealsScreen() {
               </View>
               <TouchableOpacity
                 style={styles.addBtn}
-                onPress={() => addToCart({ id: item.id + "-deal", product: item, quantity: 1 })}
+                onPress={() => addToCart({ product_id: item.id, product_name: item.name, product_image: item.images[0], brand: item.brand, price: item.price, quantity: 1 })}
               >
                 <Text style={styles.addBtnText}>Add to Cart</Text>
               </TouchableOpacity>

@@ -12,12 +12,15 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/contexts/AuthContext";
 import { MOCK_USER } from "@/data/mockData";
 
 export default function OtpScreen() {
   const insets = useSafeAreaInsets();
   const { login } = useAuth();
+  const { phone } = useLocalSearchParams<{ phone?: string }>();
+  const displayPhone = phone ? decodeURIComponent(phone) : "";
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const [resendSecs, setResendSecs] = useState(30);
@@ -55,11 +58,15 @@ export default function OtpScreen() {
     >
       <View style={[styles.container, { paddingTop: insets.top + (Platform.OS === "web" ? 67 : 20) }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Text style={styles.backIcon}>←</Text>
+          <Ionicons name="arrow-back" size={22} color="#263238" />
         </TouchableOpacity>
         <Text style={styles.emoji}>📱</Text>
         <Text style={styles.title}>Verify OTP</Text>
-        <Text style={styles.subtitle}>Enter the 6-digit code sent to your phone</Text>
+        <Text style={styles.subtitle}>
+          {displayPhone
+            ? `We sent a 6-digit code to\n${displayPhone}`
+            : "Enter the 6-digit code sent to your phone"}
+        </Text>
 
         <View style={styles.otpRow}>
           {otp.map((val, i) => (
@@ -83,16 +90,22 @@ export default function OtpScreen() {
           disabled={loading}
           activeOpacity={0.85}
         >
-          {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.verifyText}>Verify OTP</Text>}
+          {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.verifyText}>Verify & Continue</Text>}
         </TouchableOpacity>
 
         {resendSecs > 0 ? (
-          <Text style={styles.resendTimer}>Resend code in {resendSecs}s</Text>
+          <Text style={styles.resendTimer}>Resend OTP in {resendSecs}s</Text>
         ) : (
           <TouchableOpacity onPress={() => setResendSecs(30)}>
             <Text style={styles.resendBtn}>Resend OTP</Text>
           </TouchableOpacity>
         )}
+
+        <TouchableOpacity onPress={() => router.back()} style={{ alignItems: "center", marginTop: 16 }}>
+          <Text style={{ fontFamily: "Nunito_600SemiBold", fontSize: 14, color: "#757575" }}>
+            Change phone number
+          </Text>
+        </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
   );
@@ -100,8 +113,7 @@ export default function OtpScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 24 },
-  backBtn: { marginBottom: 28 },
-  backIcon: { fontSize: 24, color: "#263238" },
+  backBtn: { marginBottom: 24 },
   emoji: { fontSize: 44, textAlign: "center" },
   title: { fontFamily: "Fraunces_700Bold", fontSize: 28, color: "#1A1A1A", textAlign: "center", marginTop: 12 },
   subtitle: { fontFamily: "Nunito_400Regular", fontSize: 14, color: "#757575", textAlign: "center", marginTop: 8, marginBottom: 36, lineHeight: 22 },

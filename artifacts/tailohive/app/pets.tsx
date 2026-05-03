@@ -47,7 +47,7 @@ export default function PetsScreen() {
     if (!formName.trim()) { Alert.alert("Enter pet name"); return; }
     if (editPet) {
       setPets((prev) => prev.map((p) => p.id === editPet.id ? {
-        ...p, name: formName, breed: formBreed || p.breed, species: formSpecies,
+        ...p, name: formName, breed: formBreed || p.breed, species: formSpecies as "dog" | "cat",
         age_months: parseInt(formAge || "1") * 12,
         weight_kg: parseFloat(formWeight || "0"),
       } : p));
@@ -56,7 +56,7 @@ export default function PetsScreen() {
         id: `p_${Date.now()}`,
         name: formName,
         breed: formBreed || "Mixed Breed",
-        species: formSpecies,
+        species: formSpecies as "dog" | "cat",
         age_months: parseInt(formAge || "1") * 12,
         weight_kg: parseFloat(formWeight || "5"),
         is_primary: pets.length === 0,

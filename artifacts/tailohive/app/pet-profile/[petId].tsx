@@ -32,20 +32,20 @@ export default function PetProfileScreen() {
         <TouchableOpacity style={styles.editBtn}>
           <Ionicons name="create-outline" size={22} color="#FFFFFF" />
         </TouchableOpacity>
-        <Image source={{ uri: pet.photo_url }} style={styles.heroImg} contentFit="cover" />
+        <Image source={{ uri: (pet as any).photo_url ?? pet.avatar_url }} style={styles.heroImg} contentFit="cover" />
         <View style={styles.heroOverlay} />
         <View style={styles.heroContent}>
           <Text style={styles.petName}>{pet.name}</Text>
-          <Text style={styles.petBreed}>{pet.breed} · {pet.age}</Text>
+          <Text style={styles.petBreed}>{pet.breed} · {Math.floor(pet.age_months / 12)}y {pet.age_months % 12}m</Text>
         </View>
       </View>
 
       {/* Quick stats */}
       <View style={styles.statsRow}>
         {[
-          { label: "Weight", value: pet.weight },
-          { label: "Gender", value: pet.gender },
-          { label: "Color", value: pet.color },
+          { label: "Weight", value: `${pet.weight_kg} kg` },
+          { label: "Gender", value: (pet as any).gender ?? "Unknown" },
+          { label: "Color", value: (pet as any).color ?? "Mixed" },
         ].map((s) => (
           <View key={s.label} style={styles.statCard}>
             <Text style={styles.statValue}>{s.value}</Text>
@@ -69,11 +69,11 @@ export default function PetProfileScreen() {
             <View style={styles.infoCard}>
               <Text style={styles.infoTitle}>About {pet.name}</Text>
               {[
-                { label: "Microchip", value: pet.microchip_id || "Not registered" },
-                { label: "Insurance", value: pet.insurance_status },
-                { label: "Neutered/Spayed", value: pet.is_neutered ? "Yes" : "No" },
-                { label: "Allergies", value: pet.allergies?.join(", ") || "None" },
-                { label: "Special Notes", value: pet.special_notes || "—" },
+                { label: "Microchip", value: (pet as any).microchip_id || "Not registered" },
+                { label: "Insurance", value: (pet as any).insurance_status ?? "None" },
+                { label: "Neutered/Spayed", value: (pet as any).is_neutered ? "Yes" : "No" },
+                { label: "Allergies", value: (pet as any).allergies?.join(", ") || "None" },
+                { label: "Special Notes", value: (pet as any).special_notes || "—" },
               ].map((r) => (
                 <View key={r.label} style={styles.infoRow}>
                   <Text style={styles.infoLabel}>{r.label}</Text>

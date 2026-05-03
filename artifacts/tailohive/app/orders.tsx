@@ -35,9 +35,10 @@ export default function OrdersScreen() {
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
 
   const filtered = MOCK_ORDERS.filter((o) => {
-    if (activeTab === 0) return !["delivered", "cancelled"].includes(o.status);
-    if (activeTab === 1) return o.status === "delivered";
-    return o.status === "cancelled";
+    const status = o.status as string;
+    if (activeTab === 0) return !["delivered", "cancelled"].includes(status);
+    if (activeTab === 1) return status === "delivered";
+    return status === "cancelled";
   });
 
   const handleReorder = (order: typeof MOCK_ORDERS[0]) => {
