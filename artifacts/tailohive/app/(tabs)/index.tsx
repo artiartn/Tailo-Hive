@@ -140,14 +140,22 @@ function CountdownTimer() {
   );
 }
 
-function ProductCard({ item, onAddToCart }: { item: typeof MOCK_PRODUCTS[0]; onAddToCart: () => void }) {
+function ProductCard({ item }: { item: typeof MOCK_PRODUCTS[0] }) {
+  const { addItem, updateQuantity, items } = useCart();
+  const cartItem = items.find((i) => i.product_id === item.id);
+  const qty = cartItem?.quantity ?? 0;
   const pressAnim = useRef(new Animated.Value(1)).current;
+
   const onPress = () => {
     Animated.sequence([
       Animated.timing(pressAnim, { toValue: 0.93, duration: 80, useNativeDriver: true }),
       Animated.timing(pressAnim, { toValue: 1, duration: 80, useNativeDriver: true }),
     ]).start();
     router.push(`/product/${item.id}`);
+  };
+
+  const handleAdd = () => {
+    addItem({ product_id: item.id, product_name: item.name, product_image: item.images[0], brand: item.brand, price: item.price, quantity: 1 });
   };
 
   return (
@@ -159,11 +167,7 @@ function ProductCard({ item, onAddToCart }: { item: typeof MOCK_PRODUCTS[0]; onA
           </View>
         )}
         <View style={styles.productImgBox}>
-          <Image
-            source={{ uri: item.images[0] }}
-            style={styles.productImg}
-            contentFit="cover"
-          />
+          <Image source={{ uri: item.images[0] }} style={styles.productImg} contentFit="cover" />
         </View>
         <View style={styles.productInfo}>
           <Text style={styles.productBrand}>{item.brand}</Text>
@@ -177,10 +181,22 @@ function ProductCard({ item, onAddToCart }: { item: typeof MOCK_PRODUCTS[0]; onA
             <Text style={styles.originalPrice}>₹{item.original_price}</Text>
           </View>
         </View>
-        <TouchableOpacity style={styles.addCartBtn} onPress={onAddToCart} activeOpacity={0.8}>
+      </TouchableOpacity>
+      {qty === 0 ? (
+        <TouchableOpacity style={styles.addCartBtn} onPress={handleAdd} activeOpacity={0.8}>
           <Text style={styles.addCartIcon}>+</Text>
         </TouchableOpacity>
-      </TouchableOpacity>
+      ) : (
+        <View style={styles.cardStepper}>
+          <TouchableOpacity style={styles.stepperBtn} onPress={() => updateQuantity(cartItem!.id, qty - 1)}>
+            <Text style={styles.stepperBtnText}>−</Text>
+          </TouchableOpacity>
+          <Text style={styles.stepperQty}>{qty}</Text>
+          <TouchableOpacity style={styles.stepperBtn} onPress={() => updateQuantity(cartItem!.id, qty + 1)}>
+            <Text style={styles.stepperBtnText}>+</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </Animated.View>
   );
 }
@@ -218,7 +234,7 @@ function ServiceTile({ icon, label, color }: { icon: string; label: string; colo
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { itemCount, addItem } = useCart();
+  const { itemCount } = useCart();
   const [refreshing, setRefreshing] = useState(false);
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
@@ -228,17 +244,6 @@ export default function HomeScreen() {
     setRefreshing(true);
     await new Promise((r) => setTimeout(r, 1000));
     setRefreshing(false);
-  };
-
-  const handleAddToCart = (p: typeof MOCK_PRODUCTS[0]) => {
-    addItem({
-      product_id: p.id,
-      product_name: p.name,
-      product_image: p.images[0],
-      brand: p.brand,
-      price: p.price,
-      quantity: 1,
-    });
   };
 
   return (
@@ -271,29 +276,31 @@ export default function HomeScreen() {
       >
         {/* Pet Stories */}
         <FlatList
-          data={[{ id: "add", name: "Add Pet", avatar_url: "", species: "other" as const, is_primary: false }, ...MOCK_PETS]}
+          data={MOCK_PETS}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.storiesRow}
           keyExtractor={(i) => i.id}
-          renderItem={({ item }) => (
-            <TouchableOpacity style={styles.storyItem} activeOpacity={0.8}>
-              <View style={styles.storyRing}>
-                {item.id === "add" ? (
-                  <View style={styles.addPetCircle}>
-                    <Text style={styles.addPetPlus}>+</Text>
-                  </View>
-                ) : (
-                  <Image
-                    source={{ uri: item.avatar_url || "https://picsum.photos/seed/pet/80/80" }}
-                    style={styles.storyAvatar}
-                    contentFit="cover"
-                  />
-                )}
+          ListHeaderComponent={
+            <TouchableOpacity style={styles.storyItem} activeOpacity={0.8} onPress={() => router.push("/pets" as any)}>
+              <View style={[styles.storyRing, { borderStyle: "dashed", borderColor: "#BDBDBD" }]}>
+                <View style={styles.addPetCircle}>
+                  <Text style={styles.addPetPlus}>+</Text>
+                </View>
               </View>
-              <Text style={styles.storyName} numberOfLines={1}>
-                {item.id === "add" ? "Add Pet" : item.name}
-              </Text>
+              <Text style={styles.storyName}>Add Pet</Text>
+            </TouchableOpacity>
+          }
+          renderItem={({ item }) => (
+            <TouchableOpacity style={styles.storyItem} activeOpacity={0.8} onPress={() => router.push("/pets" as any)}>
+              <View style={styles.storyRing}>
+                <Image
+                  source={{ uri: item.avatar_url || "https://picsum.photos/seed/pet/80/80" }}
+                  style={styles.storyAvatar}
+                  contentFit="cover"
+                />
+              </View>
+              <Text style={styles.storyName} numberOfLines={1}>{item.name}</Text>
             </TouchableOpacity>
           )}
         />
@@ -362,7 +369,7 @@ export default function HomeScreen() {
             keyExtractor={(i) => i.id}
             contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
             renderItem={({ item }) => (
-              <ProductCard item={item} onAddToCart={() => handleAddToCart(item)} />
+              <ProductCard item={item} />
             )}
           />
         </View>
@@ -398,7 +405,7 @@ export default function HomeScreen() {
             keyExtractor={(i) => `new-${i.id}`}
             contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
             renderItem={({ item }) => (
-              <ProductCard item={item} onAddToCart={() => handleAddToCart(item)} />
+              <ProductCard item={item} />
             )}
           />
         </View>
@@ -585,6 +592,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   addCartIcon: { color: "#FFFFFF", fontSize: 18, fontFamily: "Nunito_700Bold", lineHeight: 20 },
+  cardStepper: { position: "absolute", bottom: 8, right: 4, flexDirection: "row", alignItems: "center", backgroundColor: "#FF7043", borderRadius: 10, overflow: "hidden" },
+  stepperBtn: { width: 26, height: 26, alignItems: "center", justifyContent: "center" },
+  stepperBtnText: { fontFamily: "Nunito_700Bold", fontSize: 16, color: "#FFFFFF", lineHeight: 20 },
+  stepperQty: { fontFamily: "Nunito_700Bold", fontSize: 12, color: "#FFFFFF", paddingHorizontal: 3, minWidth: 18, textAlign: "center" },
   quickCard: { flex: 1, alignItems: "center", gap: 6, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 4 },
   quickLabel: { fontFamily: "Nunito_700Bold", fontSize: 10, color: "#263238", textAlign: "center" },
   bannerCard: { height: 160, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingVertical: 16 },
