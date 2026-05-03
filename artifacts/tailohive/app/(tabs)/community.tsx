@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
+  Alert,
   Dimensions,
   FlatList,
   Platform,
@@ -22,14 +23,29 @@ const { width } = Dimensions.get("window");
 
 const TABS = ["For You", "Following", "Q&A", "Gallery", "Events"];
 
+const COMMUNITY_EVENTS = [
+  { id: "e1", title: "Mumbai Dog Park Meetup", date: "May 10, 2026", loc: "Bandra Bandstand", emoji: "🐾", attendees: 48, color: "#FFF3F0" },
+  { id: "e2", title: "Pet Photography Workshop", date: "May 15, 2026", loc: "Juhu Beach", emoji: "📸", attendees: 24, color: "#E0F2F1" },
+  { id: "e3", title: "Adoption Drive — Save a Soul", date: "May 22, 2026", loc: "Andheri West", emoji: "🐶", attendees: 130, color: "#F3E5F5" },
+];
+
 function PostCard({ post, onLike }: { post: typeof MOCK_POSTS[0]; onLike: (id: string) => void }) {
   const [liked, setLiked] = useState(post.is_liked);
   const [likes, setLikes] = useState(post.like_count);
+  const [saved, setSaved] = useState(post.is_bookmarked ?? false);
 
   const handleLike = () => {
     setLiked((l) => !l);
     setLikes((c) => c + (liked ? -1 : 1));
     onLike(post.id);
+  };
+
+  const handleShare = () => {
+    Alert.alert("Share Post", "Share this post via:", [
+      { text: "WhatsApp", onPress: () => {} },
+      { text: "Copy Link", onPress: () => {} },
+      { text: "Cancel", style: "cancel" },
+    ]);
   };
 
   const timeAgo = (dateStr: string) => {
@@ -53,39 +69,47 @@ function PostCard({ post, onLike }: { post: typeof MOCK_POSTS[0]; onLike: (id: s
             <Text style={styles.userHandle}>{post.user_handle} · {timeAgo(post.created_at)}</Text>
           </View>
         </TouchableOpacity>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => Alert.alert("Options", "", [
+          { text: "Report Post", style: "destructive" },
+          { text: "Hide Post" },
+          { text: "Cancel", style: "cancel" },
+        ])}>
           <Ionicons name="ellipsis-horizontal" size={18} color="#757575" />
         </TouchableOpacity>
       </View>
 
       {/* Media */}
       {post.media_urls.length > 0 && (
-        <View style={styles.mediaBox}>
-          <Image
-            source={{ uri: post.media_urls[0] }}
-            style={styles.media}
-            contentFit="cover"
-          />
-          {post.pet_name && (
-            <View style={styles.petTag}>
-              <Text style={styles.petTagText}>🐾 {post.pet_name}</Text>
-            </View>
-          )}
-        </View>
+        <TouchableOpacity activeOpacity={0.95} onPress={() => router.push(`/community/post/${post.id}` as any)}>
+          <View style={styles.mediaBox}>
+            <Image
+              source={{ uri: post.media_urls[0] }}
+              style={styles.media}
+              contentFit="cover"
+            />
+            {post.pet_name && (
+              <View style={styles.petTag}>
+                <Text style={styles.petTagText}>🐾 {post.pet_name}</Text>
+              </View>
+            )}
+          </View>
+        </TouchableOpacity>
       )}
 
       {/* Caption */}
-      <View style={styles.captionArea}>
-        <Text style={styles.caption}>
-          {post.caption.split(/\s+/).map((word, i) =>
-            word.startsWith("#") ? (
-              <Text key={i} style={styles.hashtag}>{word} </Text>
-            ) : (
-              `${word} `
-            )
-          )}
-        </Text>
-      </View>
+      <TouchableOpacity activeOpacity={0.9} onPress={() => router.push(`/community/post/${post.id}` as any)}>
+        <View style={styles.captionArea}>
+          <Text style={styles.caption} numberOfLines={3}>
+            {post.caption.split(/\s+/).map((word, i) =>
+              word.startsWith("#") ? (
+                <Text key={i} style={styles.hashtag}>{word} </Text>
+              ) : (
+                `${word} `
+              )
+            )}
+          </Text>
+        </View>
+      </TouchableOpacity>
 
       {/* Actions */}
       <View style={styles.actions}>
@@ -97,22 +121,82 @@ function PostCard({ post, onLike }: { post: typeof MOCK_POSTS[0]; onLike: (id: s
           />
           <Text style={styles.actionCount}>{likes}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.action} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.action} activeOpacity={0.7}
+          onPress={() => router.push(`/community/post/${post.id}` as any)}>
           <Ionicons name="chatbubble-outline" size={20} color="#757575" />
           <Text style={styles.actionCount}>{post.comment_count}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.action} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.action} activeOpacity={0.7} onPress={handleShare}>
           <Ionicons name="share-outline" size={20} color="#757575" />
         </TouchableOpacity>
-        <TouchableOpacity activeOpacity={0.7} style={{ marginLeft: "auto" }}>
+        <TouchableOpacity activeOpacity={0.7} style={{ marginLeft: "auto" }} onPress={() => setSaved((s) => !s)}>
           <Ionicons
-            name={post.is_bookmarked ? "bookmark" : "bookmark-outline"}
+            name={saved ? "bookmark" : "bookmark-outline"}
             size={20}
-            color={post.is_bookmarked ? "#FF7043" : "#757575"}
+            color={saved ? "#FF7043" : "#757575"}
           />
         </TouchableOpacity>
       </View>
     </View>
+  );
+}
+
+function GalleryGrid({ posts }: { posts: typeof MOCK_POSTS }) {
+  const mediaPosts = posts.filter((p) => p.media_urls.length > 0);
+  const cellSize = (width - 32 - 4) / 3;
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 2, padding: 16 }}>
+      {mediaPosts.map((p) => (
+        <TouchableOpacity key={p.id} onPress={() => router.push(`/community/post/${p.id}` as any)} activeOpacity={0.85}>
+          <Image
+            source={{ uri: p.media_urls[0] }}
+            style={{ width: cellSize, height: cellSize, borderRadius: 4, backgroundColor: "#F5F5F5" }}
+            contentFit="cover"
+          />
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
+function QAFeed({ posts }: { posts: typeof MOCK_POSTS }) {
+  const [question, setQuestion] = useState("");
+  return (
+    <ScrollView showsVerticalScrollIndicator={false}>
+      <TouchableOpacity
+        style={{ backgroundColor: "#FFFFFF", margin: 12, borderRadius: 14, padding: 14, borderWidth: 1.5, borderColor: "#FF7043", borderStyle: "dashed" }}
+        onPress={() => router.push("/create-post" as any)}
+      >
+        <Text style={{ fontFamily: "Nunito_700Bold", fontSize: 14, color: "#FF7043" }}>❓ Ask the community a question...</Text>
+      </TouchableOpacity>
+      {posts.slice(0, 4).map((p) => (
+        <View key={p.id} style={[styles.postCard, { marginHorizontal: 12, marginBottom: 10 }]}>
+          <View style={styles.postHeader}>
+            <View style={styles.postUser}>
+              <View style={styles.avatarRing}>
+                <Image source={{ uri: p.user_avatar }} style={styles.avatar} contentFit="cover" />
+              </View>
+              <View>
+                <Text style={styles.userName}>{p.user_name}</Text>
+                <Text style={styles.userHandle}>{p.user_handle}</Text>
+              </View>
+            </View>
+            <View style={{ backgroundColor: "#E3F2FD", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>
+              <Text style={{ fontFamily: "Nunito_700Bold", fontSize: 11, color: "#1976D2" }}>Q&A</Text>
+            </View>
+          </View>
+          <View style={styles.captionArea}>
+            <Text style={styles.caption}>{p.caption.slice(0, 120)}...</Text>
+          </View>
+          <TouchableOpacity
+            style={{ marginHorizontal: 12, marginBottom: 12, backgroundColor: "#F5F5F5", borderRadius: 10, paddingVertical: 10, alignItems: "center" }}
+            onPress={() => router.push(`/community/post/${p.id}` as any)}
+          >
+            <Text style={{ fontFamily: "Nunito_700Bold", fontSize: 13, color: "#263238" }}>View {p.comment_count} Answers</Text>
+          </TouchableOpacity>
+        </View>
+      ))}
+    </ScrollView>
   );
 }
 
@@ -134,12 +218,104 @@ export default function CommunityScreen() {
 
   const handleLike = (id: string) => {};
 
+  const getTabPosts = () => {
+    switch (activeTab) {
+      case 0: return posts;
+      case 1: return posts.filter((_, i) => i % 2 === 0);
+      case 2: return posts;
+      case 3: return posts.filter((p) => p.media_urls.length > 0);
+      default: return posts;
+    }
+  };
+
+  const FeedHeader = () => (
+    <View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingVertical: 10 }}>
+        {[
+          { label: "🎉 Events", route: "/community/events" },
+          { label: "📸 Stories", route: "/community/stories" },
+          { label: "🏆 Leaderboard", route: "/leaderboard" },
+          { label: "🐾 Lost & Found", route: "/lost-found" },
+          { label: "🐶 Adoption", route: "/adoption" },
+          { label: "❤️ Donate", route: "/donate" },
+        ].map((l) => (
+          <TouchableOpacity key={l.label} onPress={() => router.push(l.route as any)} style={{ backgroundColor: "#FFFFFF", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: "#EEEEEE" }}>
+            <Text style={{ fontFamily: "Nunito_700Bold", fontSize: 12, color: "#263238" }}>{l.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+      <TouchableOpacity style={styles.composer} onPress={() => router.push("/create-post" as any)} activeOpacity={0.88}>
+        <View style={styles.composerAvatar}>
+          {user?.avatar_url ? (
+            <Image source={{ uri: user.avatar_url }} style={{ width: "100%", height: "100%", borderRadius: 20 }} contentFit="cover" />
+          ) : (
+            <View style={[styles.composerAvatar, { backgroundColor: "#FF7043", alignItems: "center", justifyContent: "center" }]}>
+              <Text style={{ color: "#FFF", fontFamily: "Nunito_700Bold", fontSize: 16 }}>{user?.name?.[0] ?? "U"}</Text>
+            </View>
+          )}
+        </View>
+        <Text style={styles.composerPlaceholder}>What's your pet up to?</Text>
+        <View style={styles.composerActions}>
+          <Ionicons name="image-outline" size={20} color="#FF7043" />
+          <Ionicons name="videocam-outline" size={20} color="#FF7043" />
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
+
+  const renderTabContent = () => {
+    if (activeTab === 2) {
+      return <QAFeed posts={getTabPosts()} />;
+    }
+    if (activeTab === 3) {
+      return <GalleryGrid posts={getTabPosts()} />;
+    }
+    if (activeTab === 4) {
+      return (
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, gap: 12 }}>
+          <TouchableOpacity
+            style={{ backgroundColor: "#FF7043", borderRadius: 14, padding: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
+            onPress={() => router.push("/community/events" as any)}
+          >
+            <View>
+              <Text style={{ fontFamily: "Fraunces_700Bold", fontSize: 18, color: "#FFFFFF" }}>Browse All Events</Text>
+              <Text style={{ fontFamily: "Nunito_400Regular", fontSize: 13, color: "rgba(255,255,255,0.85)", marginTop: 2 }}>Discover pet events near you</Text>
+            </View>
+            <Text style={{ fontSize: 32 }}>🎉</Text>
+          </TouchableOpacity>
+          {COMMUNITY_EVENTS.map((ev) => (
+            <TouchableOpacity key={ev.id} style={{ backgroundColor: ev.color, borderRadius: 16, padding: 16, gap: 6 }}
+              onPress={() => router.push("/community/events" as any)} activeOpacity={0.85}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                <Text style={{ fontFamily: "Fraunces_700Bold", fontSize: 16, color: "#1A1A1A", flex: 1 }}>{ev.emoji} {ev.title}</Text>
+              </View>
+              <Text style={{ fontFamily: "Nunito_600SemiBold", fontSize: 13, color: "#757575" }}>📅 {ev.date} · 📍 {ev.loc}</Text>
+              <Text style={{ fontFamily: "Nunito_700Bold", fontSize: 12, color: "#FF7043" }}>{ev.attendees} attending</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      );
+    }
+
+    return (
+      <FlatList
+        data={getTabPosts()}
+        keyExtractor={(i) => i.id}
+        contentContainerStyle={{ paddingBottom: bottomPad, paddingTop: 8 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF7043" />}
+        ListHeaderComponent={FeedHeader}
+        renderItem={({ item }) => <PostCard post={item} onLike={handleLike} />}
+      />
+    );
+  };
+
   return (
     <View style={styles.screen}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 12 }]}>
         <Text style={styles.title}>PawCommunity</Text>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push("/search" as any)}>
           <Ionicons name="search-outline" size={24} color="#263238" />
         </TouchableOpacity>
       </View>
@@ -170,57 +346,7 @@ export default function CommunityScreen() {
         ))}
       </ScrollView>
 
-      <FlatList
-        data={posts}
-        keyExtractor={(i) => i.id}
-        contentContainerStyle={{ paddingBottom: bottomPad, paddingTop: 8 }}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF7043" />
-        }
-        ListHeaderComponent={
-          <>
-          {/* Community Quick Links */}
-          <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingVertical: 10 }}>
-            {[
-              { label: "🎉 Events", route: "/community/events" },
-              { label: "📸 Stories", route: "/community/stories" },
-              { label: "🏆 Leaderboard", route: "/leaderboard" },
-              { label: "🐾 Lost & Found", route: "/lost-found" },
-              { label: "🐶 Adoption", route: "/adoption" },
-            ].map((l) => (
-              <TouchableOpacity key={l.label} onPress={() => router.push(l.route as any)} style={{ backgroundColor: "#FFFFFF", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: "#EEEEEE" }}>
-                <Text style={{ fontFamily: "Nunito_700Bold", fontSize: 12, color: "#263238" }}>{l.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-          {/* Composer */}
-          <TouchableOpacity
-            style={styles.composer}
-            onPress={() => router.push("/create-post" as any)}
-            activeOpacity={0.88}
-          >
-            <View style={styles.composerAvatar}>
-              {user?.avatar_url ? (
-                <Image source={{ uri: user.avatar_url }} style={{ width: "100%", height: "100%", borderRadius: 20 }} contentFit="cover" />
-              ) : (
-                <View style={[styles.composerAvatar, { backgroundColor: "#FF7043", alignItems: "center", justifyContent: "center" }]}>
-                  <Text style={{ color: "#FFF", fontFamily: "Nunito_700Bold", fontSize: 16 }}>
-                    {user?.name?.[0] ?? "U"}
-                  </Text>
-                </View>
-              )}
-            </View>
-            <Text style={styles.composerPlaceholder}>What's your pet up to?</Text>
-            <View style={styles.composerActions}>
-              <Ionicons name="image-outline" size={20} color="#FF7043" />
-              <Ionicons name="videocam-outline" size={20} color="#FF7043" />
-            </View>
-          </TouchableOpacity>
-          </>
-        }
-        renderItem={({ item }) => <PostCard post={item} onLike={handleLike} />}
-      />
+      {renderTabContent()}
     </View>
   );
 }
@@ -282,7 +408,6 @@ const styles = StyleSheet.create({
   composerActions: { flexDirection: "row", gap: 10 },
   postCard: {
     backgroundColor: "#FFFFFF",
-    marginHorizontal: 12,
     marginBottom: 10,
     borderRadius: 16,
     overflow: "hidden",
@@ -291,6 +416,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 2,
+    marginHorizontal: 12,
   },
   postHeader: {
     flexDirection: "row",

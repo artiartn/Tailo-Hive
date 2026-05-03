@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import React, { useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -15,14 +15,55 @@ const SERVICES = [
 
 const SLOTS = ["09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"];
 
+const ADDONS = [
+  { id: "a1", label: "De-shedding Treatment", price: 199 },
+  { id: "a2", label: "Tick & Flea Treatment", price: 249 },
+  { id: "a3", label: "Paw Massage", price: 149 },
+];
+
+const UPCOMING_DATES = Array.from({ length: 7 }, (_, i) => {
+  const d = new Date();
+  d.setDate(d.getDate() + i);
+  return {
+    id: i.toString(),
+    day: d.toLocaleDateString("en-IN", { weekday: "short" }),
+    num: d.getDate(),
+    month: d.toLocaleDateString("en-IN", { month: "short" }),
+  };
+});
+
 export default function GroomingScreen() {
   const insets = useSafeAreaInsets();
   const [selectedService, setSelectedService] = useState<string | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [selectedAddons, setSelectedAddons] = useState<Set<string>>(new Set());
+  const [booked, setBooked] = useState(false);
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom + 16;
 
   const selected = SERVICES.find((s) => s.id === selectedService);
+  const addonTotal = ADDONS.filter((a) => selectedAddons.has(a.id)).reduce((s, a) => s + a.price, 0);
+  const total = (selected?.price ?? 0) + addonTotal;
+
+  const toggleAddon = (id: string) => {
+    setSelectedAddons((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const handleBook = () => {
+    setBooked(true);
+    setTimeout(() => {
+      setBooked(false);
+      Alert.alert("Booking Confirmed! ✅", `Your grooming appointment is confirmed for ${UPCOMING_DATES.find(d => d.id === selectedDate)?.day}, ${UPCOMING_DATES.find(d => d.id === selectedDate)?.num} ${UPCOMING_DATES.find(d => d.id === selectedDate)?.month} at ${selectedSlot}.\n\nYour groomer will arrive at your address.`, [
+        { text: "View My Bookings", onPress: () => router.push("/bookings" as any) },
+        { text: "OK" },
+      ]);
+    }, 1500);
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: "#F5F5F5" }}>
@@ -33,7 +74,7 @@ export default function GroomingScreen() {
         <Text style={styles.title}>Pet Grooming</Text>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad + 80 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad + 90 }}>
         {/* Hero */}
         <View style={styles.hero}>
           <Text style={styles.heroEmoji}>✂️</Text>
@@ -68,8 +109,29 @@ export default function GroomingScreen() {
           </View>
         </View>
 
-        {/* Time slots */}
+        {/* Date Picker */}
         {selectedService && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Select Date</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+              {UPCOMING_DATES.map((d) => (
+                <TouchableOpacity
+                  key={d.id}
+                  style={[styles.dateCard, selectedDate === d.id && styles.dateCardActive]}
+                  onPress={() => setSelectedDate(d.id)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.dateDay, selectedDate === d.id && { color: "#FF7043" }]}>{d.day}</Text>
+                  <Text style={[styles.dateNum, selectedDate === d.id && { color: "#FF7043" }]}>{d.num}</Text>
+                  <Text style={[styles.dateMon, selectedDate === d.id && { color: "#FF7043" }]}>{d.month}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
+        {/* Time slots */}
+        {selectedDate && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Select Time Slot</Text>
             <View style={styles.slotsGrid}>
@@ -90,18 +152,16 @@ export default function GroomingScreen() {
         {/* Add-ons */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Add-ons</Text>
-          {[
-            { label: "De-shedding Treatment", price: 199 },
-            { label: "Tick & Flea Treatment", price: 249 },
-            { label: "Paw Massage", price: 149 },
-          ].map((addon) => (
-            <View key={addon.label} style={styles.addonRow}>
+          {ADDONS.map((addon) => (
+            <TouchableOpacity key={addon.id} style={styles.addonRow} onPress={() => toggleAddon(addon.id)} activeOpacity={0.8}>
               <View style={styles.addonLeft}>
-                <View style={styles.addonCheck} />
+                <View style={[styles.addonCheck, selectedAddons.has(addon.id) && styles.addonCheckActive]}>
+                  {selectedAddons.has(addon.id) && <Ionicons name="checkmark" size={12} color="#FFFFFF" />}
+                </View>
                 <Text style={styles.addonLabel}>{addon.label}</Text>
               </View>
               <Text style={styles.addonPrice}>+₹{addon.price}</Text>
-            </View>
+            </TouchableOpacity>
           ))}
         </View>
       </ScrollView>
@@ -110,11 +170,15 @@ export default function GroomingScreen() {
       {selectedService && (
         <View style={[styles.bookBar, { paddingBottom: insets.bottom + (Platform.OS === "web" ? 16 : 0) }]}>
           <View>
-            <Text style={styles.bookTotal}>₹{selected?.price ?? 0}</Text>
-            <Text style={styles.bookSub}>{selected?.name} · {selected?.duration}</Text>
+            <Text style={styles.bookTotal}>₹{total}</Text>
+            <Text style={styles.bookSub}>{selected?.name}{selectedDate && selectedSlot ? ` · ${UPCOMING_DATES.find(d => d.id === selectedDate)?.day} ${UPCOMING_DATES.find(d => d.id === selectedDate)?.num}, ${selectedSlot}` : " · Pick date & slot"}</Text>
           </View>
-          <TouchableOpacity style={[styles.bookBtn, !selectedSlot && { opacity: 0.5 }]} disabled={!selectedSlot}>
-            <Text style={styles.bookBtnText}>Book Now</Text>
+          <TouchableOpacity
+            style={[styles.bookBtn, (!selectedSlot || !selectedDate || booked) && { opacity: 0.5 }]}
+            disabled={!selectedSlot || !selectedDate || booked}
+            onPress={handleBook}
+          >
+            <Text style={styles.bookBtnText}>{booked ? "Booking..." : "Book Now"}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -155,6 +219,11 @@ const styles = StyleSheet.create({
   serviceName: { fontFamily: "Nunito_700Bold", fontSize: 14, color: "#1A1A1A" },
   servicePrice: { fontFamily: "Fraunces_700Bold", fontSize: 18, color: "#FF7043" },
   serviceDuration: { fontFamily: "Nunito_400Regular", fontSize: 12, color: "#757575" },
+  dateCard: { alignItems: "center", backgroundColor: "#FFFFFF", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1.5, borderColor: "#EEEEEE", gap: 2 },
+  dateCardActive: { borderColor: "#FF7043", backgroundColor: "#FFF3F0" },
+  dateDay: { fontFamily: "Nunito_600SemiBold", fontSize: 11, color: "#757575", textTransform: "uppercase" },
+  dateNum: { fontFamily: "Fraunces_700Bold", fontSize: 22, color: "#1A1A1A" },
+  dateMon: { fontFamily: "Nunito_400Regular", fontSize: 11, color: "#757575" },
   slotsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   slotBtn: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, borderWidth: 1.5, borderColor: "#EEEEEE", backgroundColor: "#FFFFFF" },
   slotBtnActive: { borderColor: "#FF7043", backgroundColor: "#FFF3F0" },
@@ -162,7 +231,8 @@ const styles = StyleSheet.create({
   slotTextActive: { color: "#FF7043" },
   addonRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#EEEEEE" },
   addonLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
-  addonCheck: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: "#BDBDBD" },
+  addonCheck: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: "#BDBDBD", alignItems: "center", justifyContent: "center" },
+  addonCheckActive: { backgroundColor: "#FF7043", borderColor: "#FF7043" },
   addonLabel: { fontFamily: "Nunito_600SemiBold", fontSize: 14, color: "#1A1A1A" },
   addonPrice: { fontFamily: "Nunito_700Bold", fontSize: 14, color: "#757575" },
   bookBar: {
@@ -179,7 +249,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   bookTotal: { fontFamily: "Fraunces_700Bold", fontSize: 20, color: "#1A1A1A" },
-  bookSub: { fontFamily: "Nunito_400Regular", fontSize: 12, color: "#757575" },
+  bookSub: { fontFamily: "Nunito_400Regular", fontSize: 12, color: "#757575", marginTop: 2 },
   bookBtn: { backgroundColor: "#FF7043", borderRadius: 14, paddingHorizontal: 24, paddingVertical: 14 },
   bookBtnText: { fontFamily: "Nunito_700Bold", fontSize: 15, color: "#FFFFFF" },
 });

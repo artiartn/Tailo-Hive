@@ -19,7 +19,101 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { MOCK_PETS, MOCK_PRODUCTS } from "@/data/mockData";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
+
+const BANNERS = [
+  {
+    id: "b1", emoji: "⚡", title: "Flash Sale", subtitle: "Up to 50% off pet essentials", badge: "TODAY ONLY",
+    colors: ["#FF7043", "#E64A19"] as [string, string], route: "/flash-sale", accent: "#FFD600",
+  },
+  {
+    id: "b2", emoji: "✨", title: "New Arrivals", subtitle: "Fresh collection for your furball", badge: "JUST IN",
+    colors: ["#4DB6AC", "#00796B"] as [string, string], route: "/shop", accent: "#B2DFD8",
+  },
+  {
+    id: "b3", emoji: "🩺", title: "Vet at Home", subtitle: "Talk to certified vets instantly", badge: "24/7 CARE",
+    colors: ["#5C6BC0", "#3949AB"] as [string, string], route: "/vet-consult", accent: "#C5CAE9",
+  },
+  {
+    id: "b4", emoji: "🐾", title: "PawCommunity", subtitle: "48K+ pet lovers, join today", badge: "TRENDING",
+    colors: ["#263238", "#37474F"] as [string, string], route: "/(tabs)/community", accent: "#B2DFD8",
+  },
+];
+
+function BannerSlider() {
+  const scrollX = useRef(new Animated.Value(0)).current;
+  const flatRef = useRef<FlatList>(null);
+  const [current, setCurrent] = useState(0);
+  const sliderW = width - 32;
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const next = (current + 1) % BANNERS.length;
+      flatRef.current?.scrollToIndex({ index: next, animated: true });
+      setCurrent(next);
+    }, 3500);
+    return () => clearInterval(interval);
+  }, [current]);
+
+  return (
+    <View style={{ marginHorizontal: 16, marginBottom: 20 }}>
+      <FlatList
+        ref={flatRef}
+        data={BANNERS}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(i) => i.id}
+        snapToAlignment="start"
+        decelerationRate="fast"
+        snapToInterval={sliderW + 12}
+        contentContainerStyle={{ gap: 12 }}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: false })}
+        onMomentumScrollEnd={(e) => {
+          const idx = Math.round(e.nativeEvent.contentOffset.x / (sliderW + 12));
+          setCurrent(idx);
+        }}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={{ width: sliderW, borderRadius: 20, overflow: "hidden" }}
+            onPress={() => router.push(item.route as any)}
+            activeOpacity={0.92}
+          >
+            <LinearGradient colors={item.colors} style={styles.bannerCard} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+              <View style={styles.bannerContent}>
+                <View style={[styles.bannerBadge, { backgroundColor: item.accent + "30" }]}>
+                  <Text style={[styles.bannerBadgeText, { color: item.accent }]}>{item.badge}</Text>
+                </View>
+                <Text style={styles.bannerTitle}>{item.title}</Text>
+                <Text style={styles.bannerSubtitle}>{item.subtitle}</Text>
+                <View style={[styles.bannerBtn, { backgroundColor: item.accent + "25", borderColor: item.accent + "50", borderWidth: 1 }]}>
+                  <Text style={[styles.bannerBtnText, { color: "#FFFFFF" }]}>Explore →</Text>
+                </View>
+              </View>
+              <Text style={styles.bannerEmoji}>{item.emoji}</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+        )}
+      />
+      {/* Dots */}
+      <View style={styles.dotsRow}>
+        {BANNERS.map((_, i) => (
+          <TouchableOpacity
+            key={i}
+            onPress={() => { flatRef.current?.scrollToIndex({ index: i, animated: true }); setCurrent(i); }}
+          >
+            <Animated.View
+              style={[
+                styles.dot,
+                i === current ? styles.dotActive : styles.dotInactive,
+              ]}
+            />
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
+}
 
 const { width } = Dimensions.get("window");
 
@@ -204,31 +298,8 @@ export default function HomeScreen() {
           )}
         />
 
-        {/* Hero Banner */}
-        <TouchableOpacity
-          style={styles.heroBanner}
-          activeOpacity={0.92}
-          onPress={() => router.push("/flash-sale" as any)}
-        >
-          <Image
-            source={{ uri: "https://picsum.photos/seed/hero_dog/800/400" }}
-            style={styles.heroImg}
-            contentFit="cover"
-          />
-          <LinearGradient
-            colors={["transparent", "rgba(38,50,56,0.85)"]}
-            style={styles.heroGradient}
-          />
-          <View style={styles.heroContent}>
-            <View style={styles.heroBadge}>
-              <Text style={styles.heroBadgeText}>NEW ARRIVAL</Text>
-            </View>
-            <Text style={styles.heroTitle}>Cozy Vibes for{"\n"}Your Best Friend</Text>
-            <TouchableOpacity style={styles.heroBtn} activeOpacity={0.85}>
-              <Text style={styles.heroBtnText}>Shop the Look →</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
+        {/* Animated Banner Slider */}
+        <BannerSlider />
 
         {/* Essentials Grid */}
         <View style={styles.section}>
@@ -516,4 +587,17 @@ const styles = StyleSheet.create({
   addCartIcon: { color: "#FFFFFF", fontSize: 18, fontFamily: "Nunito_700Bold", lineHeight: 20 },
   quickCard: { flex: 1, alignItems: "center", gap: 6, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 4 },
   quickLabel: { fontFamily: "Nunito_700Bold", fontSize: 10, color: "#263238", textAlign: "center" },
+  bannerCard: { height: 160, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingVertical: 16 },
+  bannerContent: { flex: 1, gap: 6 },
+  bannerBadge: { alignSelf: "flex-start", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  bannerBadgeText: { fontFamily: "Nunito_800ExtraBold", fontSize: 10, letterSpacing: 1 },
+  bannerTitle: { fontFamily: "Fraunces_700Bold", fontSize: 22, color: "#FFFFFF" },
+  bannerSubtitle: { fontFamily: "Nunito_400Regular", fontSize: 12, color: "rgba(255,255,255,0.85)", lineHeight: 18 },
+  bannerBtn: { alignSelf: "flex-start", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6, marginTop: 4 },
+  bannerBtnText: { fontFamily: "Nunito_700Bold", fontSize: 12 },
+  bannerEmoji: { fontSize: 56, marginLeft: 10 },
+  dotsRow: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 10 },
+  dot: { borderRadius: 4, height: 6 },
+  dotActive: { backgroundColor: "#FF7043", width: 20 },
+  dotInactive: { backgroundColor: "#EEEEEE", width: 6 },
 });
