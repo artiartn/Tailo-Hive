@@ -1,0 +1,519 @@
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  Dimensions,
+  FlatList,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
+import { MOCK_PETS, MOCK_PRODUCTS } from "@/data/mockData";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+
+const { width } = Dimensions.get("window");
+
+function CountdownTimer() {
+  const [secs, setSecs] = useState(3600 * 4 + 23 * 60 + 47);
+  useEffect(() => {
+    const t = setInterval(() => setSecs((s) => (s > 0 ? s - 1 : 0)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const h = Math.floor(secs / 3600).toString().padStart(2, "0");
+  const m = Math.floor((secs % 3600) / 60).toString().padStart(2, "0");
+  const s = (secs % 60).toString().padStart(2, "0");
+  return (
+    <View style={styles.timerRow}>
+      {[h, m, s].map((val, i) => (
+        <React.Fragment key={i}>
+          <View style={styles.timerBox}>
+            <Text style={styles.timerNum}>{val}</Text>
+          </View>
+          {i < 2 && <Text style={styles.timerColon}>:</Text>}
+        </React.Fragment>
+      ))}
+    </View>
+  );
+}
+
+function ProductCard({ item, onAddToCart }: { item: typeof MOCK_PRODUCTS[0]; onAddToCart: () => void }) {
+  const pressAnim = useRef(new Animated.Value(1)).current;
+  const onPress = () => {
+    Animated.sequence([
+      Animated.timing(pressAnim, { toValue: 0.93, duration: 80, useNativeDriver: true }),
+      Animated.timing(pressAnim, { toValue: 1, duration: 80, useNativeDriver: true }),
+    ]).start();
+    router.push(`/product/${item.id}`);
+  };
+
+  return (
+    <Animated.View style={[styles.productCard, { transform: [{ scale: pressAnim }] }]}>
+      <TouchableOpacity onPress={onPress} activeOpacity={0.95}>
+        {item.is_flash_sale && (
+          <View style={styles.saleBadge}>
+            <Text style={styles.saleBadgeText}>{item.discount_pct}% OFF</Text>
+          </View>
+        )}
+        <View style={styles.productImgBox}>
+          <Image
+            source={{ uri: item.images[0] }}
+            style={styles.productImg}
+            contentFit="cover"
+          />
+        </View>
+        <View style={styles.productInfo}>
+          <Text style={styles.productBrand}>{item.brand}</Text>
+          <Text style={styles.productName} numberOfLines={2}>{item.name}</Text>
+          <View style={styles.ratingRow}>
+            <Text style={styles.starIcon}>★</Text>
+            <Text style={styles.ratingText}>{item.rating} ({item.review_count})</Text>
+          </View>
+          <View style={styles.priceRow}>
+            <Text style={styles.price}>₹{item.price}</Text>
+            <Text style={styles.originalPrice}>₹{item.original_price}</Text>
+          </View>
+        </View>
+        <TouchableOpacity style={styles.addCartBtn} onPress={onAddToCart} activeOpacity={0.8}>
+          <Text style={styles.addCartIcon}>+</Text>
+        </TouchableOpacity>
+      </TouchableOpacity>
+    </Animated.View>
+  );
+}
+
+function CategoryTile({ icon, label, color, onPress }: { icon: string; label: string; color: string; onPress?: () => void }) {
+  return (
+    <TouchableOpacity style={[styles.catTile, { backgroundColor: color }]} activeOpacity={0.8}
+      onPress={onPress ?? (() => router.push("/shop" as any))}>
+      <View style={styles.catIconBg}>
+        <Ionicons name={icon as any} size={26} color="#FF7043" />
+      </View>
+      <Text style={styles.catLabel}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+const SERVICE_ROUTES: Record<string, string> = {
+  Grooming: "/grooming",
+  "Vet Consult": "/vet-consult",
+  Boarding: "/boarding",
+  "Dog Walking": "/dog-walking",
+};
+
+function ServiceTile({ icon, label, color }: { icon: string; label: string; color: string }) {
+  return (
+    <TouchableOpacity style={[styles.serviceTile, { backgroundColor: color }]} activeOpacity={0.8} onPress={() => router.push(SERVICE_ROUTES[label] as any)}>
+      <View style={styles.serviceIconBg}>
+        <Ionicons name={icon as any} size={24} color="#263238" />
+      </View>
+      <Text style={styles.serviceLabel}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
+export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const { itemCount, addItem } = useCart();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
+  const bottomPad = 64 + (Platform.OS === "web" ? 34 : insets.bottom);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await new Promise((r) => setTimeout(r, 1000));
+    setRefreshing(false);
+  };
+
+  const handleAddToCart = (p: typeof MOCK_PRODUCTS[0]) => {
+    addItem({
+      product_id: p.id,
+      product_name: p.name,
+      product_image: p.images[0],
+      brand: p.brand,
+      price: p.price,
+      quantity: 1,
+    });
+  };
+
+  return (
+    <View style={[styles.screen]}>
+      {/* Top Bar */}
+      <View style={[styles.topBar, { paddingTop: topPad + 12 }]}>
+        <View style={styles.topLeft}>
+          <Text style={styles.topPaw}>🐾</Text>
+          <Text style={styles.topBrand}>TailoHive</Text>
+        </View>
+        <View style={styles.topRight}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => router.push("/notifications" as any)}>
+            <Ionicons name="notifications-outline" size={22} color="#263238" />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => router.push("/cart" as any)}>
+            <Ionicons name="bag-outline" size={22} color="#263238" />
+            {itemCount > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{itemCount}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: bottomPad }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF7043" />}
+      >
+        {/* Pet Stories */}
+        <FlatList
+          data={[{ id: "add", name: "Add Pet", avatar_url: "", species: "other" as const, is_primary: false }, ...MOCK_PETS]}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.storiesRow}
+          keyExtractor={(i) => i.id}
+          renderItem={({ item }) => (
+            <TouchableOpacity style={styles.storyItem} activeOpacity={0.8}>
+              <View style={styles.storyRing}>
+                {item.id === "add" ? (
+                  <View style={styles.addPetCircle}>
+                    <Text style={styles.addPetPlus}>+</Text>
+                  </View>
+                ) : (
+                  <Image
+                    source={{ uri: item.avatar_url || "https://picsum.photos/seed/pet/80/80" }}
+                    style={styles.storyAvatar}
+                    contentFit="cover"
+                  />
+                )}
+              </View>
+              <Text style={styles.storyName} numberOfLines={1}>
+                {item.id === "add" ? "Add Pet" : item.name}
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
+
+        {/* Hero Banner */}
+        <TouchableOpacity
+          style={styles.heroBanner}
+          activeOpacity={0.92}
+          onPress={() => router.push("/flash-sale" as any)}
+        >
+          <Image
+            source={{ uri: "https://picsum.photos/seed/hero_dog/800/400" }}
+            style={styles.heroImg}
+            contentFit="cover"
+          />
+          <LinearGradient
+            colors={["transparent", "rgba(38,50,56,0.85)"]}
+            style={styles.heroGradient}
+          />
+          <View style={styles.heroContent}>
+            <View style={styles.heroBadge}>
+              <Text style={styles.heroBadgeText}>NEW ARRIVAL</Text>
+            </View>
+            <Text style={styles.heroTitle}>Cozy Vibes for{"\n"}Your Best Friend</Text>
+            <TouchableOpacity style={styles.heroBtn} activeOpacity={0.85}>
+              <Text style={styles.heroBtnText}>Shop the Look →</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+
+        {/* Essentials Grid */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Explore Essentials</Text>
+            <TouchableOpacity onPress={() => router.push("/shop" as any)}>
+              <Text style={styles.viewAll}>View All</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.catGrid}>
+            <CategoryTile icon="restaurant" label="Pet Food" color="#E0F2F1" onPress={() => router.push("/category/pet-food" as any)} />
+            <CategoryTile icon="football" label="Fun Toys" color="#FFF3F0" onPress={() => router.push("/category/toys" as any)} />
+            <CategoryTile icon="gift" label="Treats" color="#E0F2F1" onPress={() => router.push("/category/treats" as any)} />
+            <CategoryTile icon="medkit" label="Care" color="#FFF3F0" onPress={() => router.push("/category/care" as any)} />
+          </View>
+        </View>
+
+        {/* Quick Links Row */}
+        <View style={styles.section}>
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            {[
+              { icon: "paw-outline", label: "Breed Guide", route: "/breed-guide", color: "#E0F2F1" },
+              { icon: "calculator-outline", label: "Nutrition Calc", route: "/nutrition-calculator", color: "#FFF3F0" },
+              { icon: "trophy-outline", label: "Leaderboard", route: "/leaderboard", color: "#FFF8E1" },
+              { icon: "locate-outline", label: "Pet GPS", route: "/pet-gps", color: "#E8F5E9" },
+            ].map((q) => (
+              <TouchableOpacity key={q.label} style={[styles.quickCard, { backgroundColor: q.color }]} onPress={() => router.push(q.route as any)} activeOpacity={0.85}>
+                <Ionicons name={q.icon as any} size={20} color="#FF7043" />
+                <Text style={styles.quickLabel}>{q.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Flash Sale Strip */}
+        <TouchableOpacity
+          style={styles.flashStrip}
+          activeOpacity={0.88}
+          onPress={() => router.push("/flash-sale" as any)}
+        >
+          <View style={styles.flashLeft}>
+            <Ionicons name="flash" size={20} color="#FFD600" />
+            <Text style={styles.flashTitle}>Flash Sale</Text>
+          </View>
+          <CountdownTimer />
+        </TouchableOpacity>
+
+        {/* Best Sellers */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Best Sellers</Text>
+            <TouchableOpacity onPress={() => router.push("/shop" as any)}>
+              <Text style={styles.viewAll}>View All</Text>
+            </TouchableOpacity>
+          </View>
+          <FlatList
+            data={MOCK_PRODUCTS}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(i) => i.id}
+            contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
+            renderItem={({ item }) => (
+              <ProductCard item={item} onAddToCart={() => handleAddToCart(item)} />
+            )}
+          />
+        </View>
+
+        {/* Services */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Pet Services</Text>
+            <TouchableOpacity>
+              <Text style={styles.viewAll}>Book Now</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.serviceGrid}>
+            <ServiceTile icon="cut" label="Grooming" color="#E0F2F1" />
+            <ServiceTile icon="medical" label="Vet Consult" color="#FFF3F0" />
+            <ServiceTile icon="home" label="Boarding" color="#E0F2F1" />
+            <ServiceTile icon="walk" label="Dog Walking" color="#FFF3F0" />
+          </View>
+        </View>
+
+        {/* New Arrivals */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>New Arrivals</Text>
+            <TouchableOpacity onPress={() => router.push("/shop" as any)}>
+              <Text style={styles.viewAll}>View All</Text>
+            </TouchableOpacity>
+          </View>
+          <FlatList
+            data={[...MOCK_PRODUCTS].reverse()}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(i) => `new-${i.id}`}
+            contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
+            renderItem={({ item }) => (
+              <ProductCard item={item} onAddToCart={() => handleAddToCart(item)} />
+            )}
+          />
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#F5F5F5" },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  topLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
+  topPaw: { fontSize: 20 },
+  topBrand: { fontFamily: "Fraunces_700Bold", fontSize: 20, color: "#263238" },
+  topRight: { flexDirection: "row", gap: 4 },
+  iconBtn: { padding: 8, position: "relative" },
+  badge: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    backgroundColor: "#FF7043",
+    borderRadius: 8,
+    minWidth: 16,
+    height: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeText: { color: "#FFF", fontSize: 10, fontFamily: "Nunito_700Bold" },
+  storiesRow: { paddingHorizontal: 16, paddingVertical: 14, gap: 14 },
+  storyItem: { alignItems: "center", width: 66 },
+  storyRing: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    borderWidth: 2.5,
+    borderColor: "#FF7043",
+    padding: 2,
+    marginBottom: 4,
+  },
+  storyAvatar: { width: "100%", height: "100%", borderRadius: 28 },
+  addPetCircle: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 28,
+    backgroundColor: "#F5F5F5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addPetPlus: { fontSize: 22, color: "#FF7043", fontFamily: "Nunito_700Bold" },
+  storyName: { fontFamily: "Nunito_600SemiBold", fontSize: 11, color: "#1A1A1A", textAlign: "center" },
+  heroBanner: {
+    marginHorizontal: 16,
+    borderRadius: 20,
+    overflow: "hidden",
+    height: 200,
+    marginBottom: 20,
+  },
+  heroImg: { position: "absolute", width: "100%", height: "100%" },
+  heroGradient: { position: "absolute", bottom: 0, left: 0, right: 0, height: 140 },
+  heroContent: { position: "absolute", bottom: 16, left: 16 },
+  heroBadge: { backgroundColor: "#FF7043", borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4, alignSelf: "flex-start", marginBottom: 8 },
+  heroBadgeText: { fontFamily: "Nunito_700Bold", fontSize: 10, color: "#FFF", letterSpacing: 1 },
+  heroTitle: { fontFamily: "Fraunces_700Bold", fontSize: 22, color: "#FFFFFF", lineHeight: 28, marginBottom: 10 },
+  heroBtn: { backgroundColor: "#FF7043", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7, alignSelf: "flex-start" },
+  heroBtnText: { fontFamily: "Nunito_700Bold", fontSize: 13, color: "#FFFFFF" },
+  section: { marginBottom: 20 },
+  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, marginBottom: 12 },
+  sectionTitle: { fontFamily: "Nunito_800ExtraBold", fontSize: 17, color: "#1A1A1A" },
+  viewAll: { fontFamily: "Nunito_700Bold", fontSize: 13, color: "#FF7043" },
+  catGrid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, gap: 12 },
+  catTile: {
+    width: (width - 44) / 2,
+    height: 100,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  catIconBg: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  catLabel: { fontFamily: "Nunito_700Bold", fontSize: 13, color: "#1A1A1A" },
+  flashStrip: {
+    marginHorizontal: 16,
+    backgroundColor: "#263238",
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  flashLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
+  flashTitle: { fontFamily: "Nunito_700Bold", fontSize: 16, color: "#FFFFFF" },
+  timerRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  timerBox: {
+    backgroundColor: "#FF7043",
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    minWidth: 36,
+    alignItems: "center",
+  },
+  timerNum: { fontFamily: "Nunito_700Bold", fontSize: 16, color: "#FFFFFF" },
+  timerColon: { fontFamily: "Nunito_700Bold", fontSize: 16, color: "#FFFFFF" },
+  serviceGrid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, gap: 12 },
+  serviceTile: {
+    width: (width - 44) / 2,
+    height: 90,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  serviceIconBg: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  serviceLabel: { fontFamily: "Nunito_700Bold", fontSize: 13, color: "#1A1A1A" },
+  productCard: {
+    width: 160,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  saleBadge: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    zIndex: 10,
+    backgroundColor: "#FF7043",
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+  },
+  saleBadgeText: { fontFamily: "Nunito_700Bold", fontSize: 10, color: "#FFF" },
+  productImgBox: { width: "100%", height: 140, backgroundColor: "#F5F5F5" },
+  productImg: { width: "100%", height: "100%" },
+  productInfo: { padding: 10, paddingBottom: 32 },
+  productBrand: { fontFamily: "Nunito_600SemiBold", fontSize: 10, color: "#757575", letterSpacing: 0.5, textTransform: "uppercase" },
+  productName: { fontFamily: "Nunito_700Bold", fontSize: 13, color: "#1A1A1A", marginTop: 2, lineHeight: 18 },
+  ratingRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+  starIcon: { color: "#FFC107", fontSize: 12 },
+  ratingText: { fontFamily: "Nunito_400Regular", fontSize: 11, color: "#757575" },
+  priceRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
+  price: { fontFamily: "Nunito_700Bold", fontSize: 15, color: "#FF7043" },
+  originalPrice: { fontFamily: "Nunito_400Regular", fontSize: 12, color: "#BDBDBD", textDecorationLine: "line-through" },
+  addCartBtn: {
+    position: "absolute",
+    bottom: 8,
+    right: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: "#FF7043",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addCartIcon: { color: "#FFFFFF", fontSize: 18, fontFamily: "Nunito_700Bold", lineHeight: 20 },
+  quickCard: { flex: 1, alignItems: "center", gap: 6, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 4 },
+  quickLabel: { fontFamily: "Nunito_700Bold", fontSize: 10, color: "#263238", textAlign: "center" },
+});

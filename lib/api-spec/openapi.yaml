@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: TailoHive API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: users
+  - name: pets
+  - name: products
+  - name: categories
+  - name: cart
+  - name: orders
+  - name: payments
+  - name: services
+  - name: community
+  - name: rewards
+  - name: content
+  - name: wishlist
+  - name: notifications
+  - name: search
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,1898 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/otp/send:
+    post:
+      operationId: sendOtp
+      tags: [auth]
+      summary: Send OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+              required: [phone]
+      responses:
+        "200":
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                required: [message]
+
+  /auth/otp/verify:
+    post:
+      operationId: verifyOtp
+      tags: [auth]
+      summary: Verify OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+                otp:
+                  type: string
+              required: [phone, otp]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  # USERS
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateMe
+      tags: [users]
+      summary: Update profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/me/notification-preferences:
+    patch:
+      operationId: updateNotificationPreferences
+      tags: [users]
+      summary: Update notification preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationPreferences"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreferences"
+
+  /users/addresses:
+    get:
+      operationId: getAddresses
+      tags: [users]
+      summary: Get user addresses
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Address"
+    post:
+      operationId: createAddress
+      tags: [users]
+      summary: Create address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddressRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Address"
+
+  /users/addresses/{id}:
+    patch:
+      operationId: updateAddress
+      tags: [users]
+      summary: Update address
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddressRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Address"
+    delete:
+      operationId: deleteAddress
+      tags: [users]
+      summary: Delete address
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /users/coupons:
+    get:
+      operationId: getUserCoupons
+      tags: [users]
+      summary: Get user coupons
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [available, used, expired]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Coupon"
+
+  /users/referral:
+    get:
+      operationId: getReferral
+      tags: [users]
+      summary: Get referral info
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralInfo"
+
+  # PETS
+  /users/pets:
+    get:
+      operationId: getPets
+      tags: [pets]
+      summary: Get user's pets
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pet"
+    post:
+      operationId: createPet
+      tags: [pets]
+      summary: Create pet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PetRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pet"
+
+  /users/pets/{petId}:
+    patch:
+      operationId: updatePet
+      tags: [pets]
+      summary: Update pet
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PetRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pet"
+    delete:
+      operationId: deletePet
+      tags: [pets]
+      summary: Delete pet
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /pets/{petId}/vaccinations:
+    get:
+      operationId: getPetVaccinations
+      tags: [pets]
+      summary: Get pet vaccinations
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VaccinationRecord"
+    post:
+      operationId: createVaccination
+      tags: [pets]
+      summary: Add vaccination record
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VaccinationRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VaccinationRecord"
+
+  /pets/{petId}/favorites:
+    get:
+      operationId: getPetFavorites
+      tags: [pets]
+      summary: Get pet favorite products
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  # PRODUCTS
+  /products:
+    get:
+      operationId: getProducts
+      tags: [products]
+      summary: List products
+      parameters:
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [bestseller, newest, price_asc, price_desc, rating]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: category_id
+          in: query
+          schema:
+            type: string
+        - name: pet_type
+          in: query
+          schema:
+            type: string
+        - name: brand_id
+          in: query
+          schema:
+            type: string
+        - name: min_price
+          in: query
+          schema:
+            type: number
+        - name: max_price
+          in: query
+          schema:
+            type: number
+        - name: min_rating
+          in: query
+          schema:
+            type: number
+        - name: discount
+          in: query
+          schema:
+            type: integer
+        - name: flash_sale
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductsResponse"
+
+  /products/recommended:
+    get:
+      operationId: getRecommendedProducts
+      tags: [products]
+      summary: Get recommended products
+      parameters:
+        - name: cart
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{productId}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product detail
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+
+  /products/{productId}/reviews:
+    get:
+      operationId: getProductReviews
+      tags: [products]
+      summary: Get product reviews
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewsResponse"
+
+  /reviews:
+    post:
+      operationId: createReview
+      tags: [products]
+      summary: Create review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # CATEGORIES
+  /categories:
+    get:
+      operationId: getCategories
+      tags: [categories]
+      summary: Get categories
+      parameters:
+        - name: pet_type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  # CART
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get cart
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/add:
+    post:
+      operationId: addToCart
+      tags: [cart]
+      summary: Add item to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: string
+                variant_id:
+                  type: string
+                quantity:
+                  type: integer
+              required: [product_id, quantity]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/item/{itemId}:
+    patch:
+      operationId: updateCartItem
+      tags: [cart]
+      summary: Update cart item quantity
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+              required: [quantity]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+    delete:
+      operationId: removeCartItem
+      tags: [cart]
+      summary: Remove cart item
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/coupon:
+    post:
+      operationId: applyCartCoupon
+      tags: [cart]
+      summary: Apply coupon to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+              required: [code]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  # ORDERS
+  /orders:
+    get:
+      operationId: getOrders
+      tags: [orders]
+      summary: Get orders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, delivered, cancelled]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/buy-again:
+    get:
+      operationId: getBuyAgainProducts
+      tags: [orders]
+      summary: Get buy-again products
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BuyAgainProduct"
+
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order detail
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderDetail"
+    delete:
+      operationId: cancelOrder
+      tags: [orders]
+      summary: Cancel order
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+              required: [reason]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{orderId}/tracking:
+    get:
+      operationId: getOrderTracking
+      tags: [orders]
+      summary: Get order tracking
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderTracking"
+
+  /orders/{orderId}/return:
+    post:
+      operationId: createReturnRequest
+      tags: [orders]
+      summary: Create return request
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReturnRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  status:
+                    type: string
+                required: [id, status]
+
+  # PAYMENTS
+  /payments/create-order:
+    post:
+      operationId: createPaymentOrder
+      tags: [payments]
+      summary: Create payment order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                order_id:
+                  type: string
+                amount:
+                  type: number
+              required: [order_id, amount]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentOrder"
+
+  /payments/verify:
+    post:
+      operationId: verifyPayment
+      tags: [payments]
+      summary: Verify payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyPaymentRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  order_id:
+                    type: string
+                required: [success, order_id]
+
+  # SERVICES
+  /bookings:
+    get:
+      operationId: getBookings
+      tags: [services]
+      summary: Get user bookings
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [upcoming, past]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [services]
+      summary: Create service booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{bookingId}:
+    patch:
+      operationId: updateBooking
+      tags: [services]
+      summary: Update booking (reschedule)
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                time_slot:
+                  type: string
+              required: [date, time_slot]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    delete:
+      operationId: cancelBooking
+      tags: [services]
+      summary: Cancel booking
+      parameters:
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /vets:
+    get:
+      operationId: getVets
+      tags: [services]
+      summary: Get vet list
+      parameters:
+        - name: available_now
+          in: query
+          schema:
+            type: boolean
+        - name: specialization
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vet"
+
+  # WISHLIST
+  /wishlist:
+    get:
+      operationId: getWishlist
+      tags: [wishlist]
+      summary: Get wishlist
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WishlistItem"
+
+  /wishlist/alerts:
+    get:
+      operationId: getWishlistAlerts
+      tags: [wishlist]
+      summary: Get back-in-stock alerts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WishlistItem"
+
+  /wishlist/{productId}:
+    post:
+      operationId: addToWishlist
+      tags: [wishlist]
+      summary: Add to wishlist
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WishlistItem"
+    delete:
+      operationId: removeFromWishlist
+      tags: [wishlist]
+      summary: Remove from wishlist
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed
+
+  # COMMUNITY
+  /community/posts:
+    get:
+      operationId: getCommunityPosts
+      tags: [community]
+      summary: Get community posts feed
+      parameters:
+        - name: feed
+          in: query
+          schema:
+            type: string
+            enum: [for_you, following]
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [photo, video, text, question, review]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostsResponse"
+    post:
+      operationId: createPost
+      tags: [community]
+      summary: Create post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePostRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+
+  /community/posts/{postId}:
+    get:
+      operationId: getPost
+      tags: [community]
+      summary: Get post detail
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+    delete:
+      operationId: deletePost
+      tags: [community]
+      summary: Delete post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /community/posts/{postId}/like:
+    post:
+      operationId: likePost
+      tags: [community]
+      summary: Like/unlike post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  liked:
+                    type: boolean
+                  like_count:
+                    type: integer
+                required: [liked, like_count]
+
+  /community/posts/{postId}/comments:
+    get:
+      operationId: getComments
+      tags: [community]
+      summary: Get post comments
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comment"
+    post:
+      operationId: createComment
+      tags: [community]
+      summary: Create comment
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                parent_id:
+                  type: string
+              required: [body]
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+
+  /community/questions:
+    get:
+      operationId: getQuestions
+      tags: [community]
+      summary: Get community Q&A
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, unanswered, answered]
+        - name: pet_type
+          in: query
+          schema:
+            type: string
+        - name: topic
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+    post:
+      operationId: createQuestion
+      tags: [community]
+      summary: Create question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /community/questions/{questionId}:
+    get:
+      operationId: getQuestion
+      tags: [community]
+      summary: Get question detail
+      parameters:
+        - name: questionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuestionDetail"
+
+  /community/answers/{answerId}/upvote:
+    post:
+      operationId: upvoteAnswer
+      tags: [community]
+      summary: Upvote answer
+      parameters:
+        - name: answerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upvote_count:
+                    type: integer
+                required: [upvote_count]
+
+  /community/follow/{userId}:
+    post:
+      operationId: followUser
+      tags: [community]
+      summary: Follow/unfollow user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  following:
+                    type: boolean
+                required: [following]
+
+  /community/events:
+    get:
+      operationId: getEvents
+      tags: [community]
+      summary: Get community events
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [upcoming, past]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+
+  /community/events/{eventId}/rsvp:
+    post:
+      operationId: rsvpEvent
+      tags: [community]
+      summary: RSVP to event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  going:
+                    type: boolean
+                required: [going]
+
+  /community/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [community]
+      summary: Get pet leaderboard
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [week, month, all]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /community/leaderboard/vote/{petId}:
+    post:
+      operationId: votePet
+      tags: [community]
+      summary: Vote for pet
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  voted:
+                    type: boolean
+                  vote_count:
+                    type: integer
+                required: [voted, vote_count]
+
+  /community/hashtags/suggest:
+    get:
+      operationId: suggestHashtags
+      tags: [community]
+      summary: Suggest hashtags
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  /community/hashtags/{tag}/posts:
+    get:
+      operationId: getHashtagPosts
+      tags: [community]
+      summary: Get hashtag posts
+      parameters:
+        - name: tag
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostsResponse"
+
+  /community/messages:
+    post:
+      operationId: sendMessage
+      tags: [community]
+      summary: Send direct message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                receiver_id:
+                  type: string
+                body:
+                  type: string
+              required: [receiver_id, body]
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /community/conversations:
+    get:
+      operationId: getConversations
+      tags: [community]
+      summary: Get DM conversations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+
+  /community/conversations/{userId}/messages:
+    get:
+      operationId: getConversationMessages
+      tags: [community]
+      summary: Get messages in conversation
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: before_id
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+
+  /community/users/me/activity:
+    get:
+      operationId: getMyActivity
+      tags: [community]
+      summary: Get my community activity
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [posts, saved, questions, answers, liked]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Post"
+                  total:
+                    type: integer
+                required: [posts, total]
+
+  /users/{userId}/public:
+    get:
+      operationId: getUserPublicProfile
+      tags: [users]
+      summary: Get user public profile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicProfile"
+
+  /users/{userId}/followers:
+    get:
+      operationId: getUserFollowers
+      tags: [users]
+      summary: Get user followers
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowUser"
+
+  /users/{userId}/following:
+    get:
+      operationId: getUserFollowing
+      tags: [users]
+      summary: Get user following
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowUser"
+
+  # REWARDS
+  /rewards/transactions:
+    get:
+      operationId: getRewardTransactions
+      tags: [rewards]
+      summary: Get TailPoints transaction history
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsResponse"
+
+  # CONTENT
+  /content/articles:
+    get:
+      operationId: getArticles
+      tags: [content]
+      summary: Get articles
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: pet_type
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Article"
+
+  /content/articles/{articleId}:
+    get:
+      operationId: getArticle
+      tags: [content]
+      summary: Get article detail
+      parameters:
+        - name: articleId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+
+  /content/bookmarks:
+    get:
+      operationId: getBookmarks
+      tags: [content]
+      summary: Get bookmarked articles
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Article"
+
+  /content/bookmarks/{articleId}:
+    post:
+      operationId: bookmarkArticle
+      tags: [content]
+      summary: Bookmark article
+      parameters:
+        - name: articleId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bookmarked:
+                    type: boolean
+                required: [bookmarked]
+
+  /content/breeds:
+    get:
+      operationId: getBreeds
+      tags: [content]
+      summary: Get breed guides
+      parameters:
+        - name: species
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BreedInfo"
+
+  # NOTIFICATIONS
+  /notifications:
+    get:
+      operationId: getNotifications
+      tags: [notifications]
+      summary: Get notifications
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 30
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated:
+                    type: integer
+                required: [updated]
+
+  # SEARCH
+  /search/trending:
+    get:
+      operationId: getTrendingSearches
+      tags: [search]
+      summary: Get trending searches
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  /search/suggest:
+    get:
+      operationId: getSearchSuggestions
+      tags: [search]
+      summary: Get search suggestions
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  /search:
+    get:
+      operationId: search
+      tags: [search]
+      summary: Search products
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [relevance, price_asc, price_desc, rating, newest]
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: brand
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductsResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1937,1246 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    RegisterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        password:
+          type: string
+        referral_code:
+          type: string
+      required: [name, email, phone, password]
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required: [access_token, user]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        handle:
+          type: string
+        avatar_url:
+          type: string
+        city:
+          type: string
+        bio:
+          type: string
+        is_verified:
+          type: boolean
+        tail_points:
+          type: integer
+        orders_count:
+          type: integer
+        posts_count:
+          type: integer
+        tier:
+          type: string
+          enum: [Silver, Gold, Platinum]
+        created_at:
+          type: string
+      required: [id, name, email]
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        handle:
+          type: string
+        phone:
+          type: string
+        city:
+          type: string
+        bio:
+          type: string
+        avatar_url:
+          type: string
+
+    NotificationPreferences:
+      type: object
+      properties:
+        order_updates:
+          type: boolean
+        offers_deals:
+          type: boolean
+        community:
+          type: boolean
+        health_reminders:
+          type: boolean
+        app_updates:
+          type: boolean
+      required: [order_updates, offers_deals, community, health_reminders, app_updates]
+
+    Address:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [Home, Work, Other]
+        full_name:
+          type: string
+        phone:
+          type: string
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        pincode:
+          type: string
+        is_default:
+          type: boolean
+      required: [id, type, full_name, phone, line1, city, state, pincode, is_default]
+
+    AddressRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [Home, Work, Other]
+        full_name:
+          type: string
+        phone:
+          type: string
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        pincode:
+          type: string
+        is_default:
+          type: boolean
+      required: [type, full_name, phone, line1, city, state, pincode]
+
+    Pet:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        species:
+          type: string
+          enum: [dog, cat, bird, fish, rabbit, other]
+        breed:
+          type: string
+        age_months:
+          type: integer
+        weight_kg:
+          type: number
+        avatar_url:
+          type: string
+        is_primary:
+          type: boolean
+      required: [id, name, species, is_primary]
+
+    PetRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        species:
+          type: string
+          enum: [dog, cat, bird, fish, rabbit, other]
+        breed:
+          type: string
+        age_months:
+          type: integer
+        weight_kg:
+          type: number
+        avatar_url:
+          type: string
+        is_primary:
+          type: boolean
+      required: [name, species]
+
+    VaccinationRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        vaccine_name:
+          type: string
+        date:
+          type: string
+        vet_name:
+          type: string
+        next_due:
+          type: string
+        certificate_url:
+          type: string
+      required: [id, vaccine_name, date]
+
+    VaccinationRequest:
+      type: object
+      properties:
+        vaccine_name:
+          type: string
+        date:
+          type: string
+        vet_name:
+          type: string
+        next_due:
+          type: string
+      required: [vaccine_name, date]
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        brand:
+          type: string
+        brand_id:
+          type: string
+        category_id:
+          type: string
+        price:
+          type: number
+        original_price:
+          type: number
+        discount_pct:
+          type: integer
+        rating:
+          type: number
+        review_count:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+        is_wishlisted:
+          type: boolean
+        is_flash_sale:
+          type: boolean
+        stock:
+          type: integer
+        last_ordered_at:
+          type: string
+      required: [id, name, brand, price, images]
+
+    ProductVariant:
+      type: object
+      properties:
+        id:
+          type: string
+        variant_type:
+          type: string
+        variant_value:
+          type: string
+        price_modifier:
+          type: number
+        stock:
+          type: integer
+      required: [id, variant_type, variant_value]
+
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        brand:
+          type: string
+        brand_id:
+          type: string
+        category_id:
+          type: string
+        description:
+          type: string
+        ingredients:
+          type: string
+        how_to_use:
+          type: string
+        price:
+          type: number
+        original_price:
+          type: number
+        discount_pct:
+          type: integer
+        rating:
+          type: number
+        review_count:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductVariant"
+        is_wishlisted:
+          type: boolean
+        stock:
+          type: integer
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        also_bought:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+      required: [id, name, brand, price, images, variants, reviews, also_bought]
+
+    ProductsResponse:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+        has_more:
+          type: boolean
+      required: [products, total, has_more]
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+        user_name:
+          type: string
+        user_avatar:
+          type: string
+        rating:
+          type: number
+        body:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        is_verified_buyer:
+          type: boolean
+        helpful_count:
+          type: integer
+        created_at:
+          type: string
+      required: [id, user_name, rating, body, created_at]
+
+    ReviewRequest:
+      type: object
+      properties:
+        product_id:
+          type: string
+        order_item_id:
+          type: string
+        rating:
+          type: number
+        body:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+      required: [product_id, rating, body]
+
+    ReviewsResponse:
+      type: object
+      properties:
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        average_rating:
+          type: number
+        total:
+          type: integer
+        rating_breakdown:
+          type: object
+          properties:
+            "5":
+              type: integer
+            "4":
+              type: integer
+            "3":
+              type: integer
+            "2":
+              type: integer
+            "1":
+              type: integer
+          required: ["5", "4", "3", "2", "1"]
+      required: [reviews, average_rating, total, rating_breakdown]
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        parent_id:
+          type: string
+        pet_type:
+          type: string
+        icon:
+          type: string
+        image_url:
+          type: string
+        subcategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+      required: [id, name]
+
+    Cart:
+      type: object
+      properties:
+        id:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        subtotal:
+          type: number
+        delivery_fee:
+          type: number
+        discount:
+          type: number
+        taxes:
+          type: number
+        total:
+          type: number
+        coupon_code:
+          type: string
+        coupon_discount:
+          type: number
+        item_count:
+          type: integer
+      required: [id, items, subtotal, delivery_fee, discount, taxes, total, item_count]
+
+    CartItem:
+      type: object
+      properties:
+        id:
+          type: string
+        product_id:
+          type: string
+        product:
+          $ref: "#/components/schemas/Product"
+        variant_id:
+          type: string
+        variant:
+          $ref: "#/components/schemas/ProductVariant"
+        quantity:
+          type: integer
+        unit_price:
+          type: number
+        total_price:
+          type: number
+      required: [id, product_id, product, quantity, unit_price, total_price]
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+        order_number:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, shipped, out_for_delivery, delivered, cancelled, return_requested]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        total:
+          type: number
+        created_at:
+          type: string
+        estimated_delivery:
+          type: string
+      required: [id, order_number, status, items, total, created_at]
+
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: string
+        product:
+          $ref: "#/components/schemas/Product"
+        quantity:
+          type: integer
+        unit_price:
+          type: number
+      required: [id, product, quantity, unit_price]
+
+    OrderDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        order_number:
+          type: string
+        status:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        address:
+          $ref: "#/components/schemas/Address"
+        payment_method:
+          type: string
+        subtotal:
+          type: number
+        delivery_fee:
+          type: number
+        discount:
+          type: number
+        taxes:
+          type: number
+        total:
+          type: number
+        created_at:
+          type: string
+        estimated_delivery:
+          type: string
+        tail_points_earned:
+          type: integer
+      required: [id, order_number, status, items, address, payment_method, subtotal, delivery_fee, discount, taxes, total, created_at]
+
+    CreateOrderRequest:
+      type: object
+      properties:
+        address_id:
+          type: string
+        delivery_slot:
+          type: string
+        payment_method:
+          type: string
+        use_tail_points:
+          type: boolean
+      required: [address_id, payment_method]
+
+    BuyAgainProduct:
+      type: object
+      properties:
+        product:
+          $ref: "#/components/schemas/Product"
+        last_ordered_at:
+          type: string
+      required: [product, last_ordered_at]
+
+    OrderTracking:
+      type: object
+      properties:
+        order_id:
+          type: string
+        status:
+          type: string
+        eta_minutes:
+          type: integer
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrackingStep"
+        delivery_agent:
+          $ref: "#/components/schemas/DeliveryAgent"
+        current_lat:
+          type: number
+        current_lng:
+          type: number
+      required: [order_id, status, steps]
+
+    TrackingStep:
+      type: object
+      properties:
+        label:
+          type: string
+        status:
+          type: string
+          enum: [completed, current, pending]
+        timestamp:
+          type: string
+      required: [label, status]
+
+    DeliveryAgent:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        avatar_url:
+          type: string
+        rating:
+          type: number
+        phone:
+          type: string
+      required: [id, name, rating]
+
+    ReturnRequest:
+      type: object
+      properties:
+        item_ids:
+          type: array
+          items:
+            type: string
+        reason:
+          type: string
+        description:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        refund_method:
+          type: string
+          enum: [original, store_credit, tail_points]
+        pickup_slot:
+          type: string
+      required: [item_ids, reason, refund_method]
+
+    PaymentOrder:
+      type: object
+      properties:
+        id:
+          type: string
+        gateway_order_id:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        key:
+          type: string
+      required: [id, gateway_order_id, amount, currency]
+
+    VerifyPaymentRequest:
+      type: object
+      properties:
+        gateway_order_id:
+          type: string
+        gateway_payment_id:
+          type: string
+        signature:
+          type: string
+        order_id:
+          type: string
+      required: [gateway_order_id, gateway_payment_id, signature, order_id]
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+        service_type:
+          type: string
+          enum: [grooming, vet, boarding, dog_walking, daycare, training]
+        provider_name:
+          type: string
+        provider_avatar:
+          type: string
+        pet_id:
+          type: string
+        pet_name:
+          type: string
+        date:
+          type: string
+        time_slot:
+          type: string
+        status:
+          type: string
+          enum: [upcoming, completed, cancelled]
+        price:
+          type: number
+        notes:
+          type: string
+      required: [id, service_type, provider_name, pet_id, date, time_slot, status, price]
+
+    BookingRequest:
+      type: object
+      properties:
+        service_type:
+          type: string
+          enum: [grooming, vet, boarding, dog_walking, daycare, training]
+        provider_id:
+          type: string
+        pet_id:
+          type: string
+        date:
+          type: string
+        time_slot:
+          type: string
+        notes:
+          type: string
+        price:
+          type: number
+      required: [service_type, pet_id, date, time_slot, price]
+
+    Vet:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        avatar_url:
+          type: string
+        specialization:
+          type: string
+        rating:
+          type: number
+        review_count:
+          type: integer
+        fee:
+          type: number
+        is_available_now:
+          type: boolean
+        next_available:
+          type: string
+        consultation_types:
+          type: array
+          items:
+            type: string
+            enum: [chat, video, call]
+      required: [id, name, rating, fee, is_available_now, consultation_types]
+
+    WishlistItem:
+      type: object
+      properties:
+        id:
+          type: string
+        product:
+          $ref: "#/components/schemas/Product"
+        has_price_drop:
+          type: boolean
+        is_in_stock:
+          type: boolean
+        notify_me:
+          type: boolean
+      required: [id, product, is_in_stock]
+
+    Coupon:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        discount_type:
+          type: string
+          enum: [pct, fixed]
+        discount_value:
+          type: number
+        min_order:
+          type: number
+        expires_at:
+          type: string
+        status:
+          type: string
+          enum: [available, used, expired]
+        title:
+          type: string
+        description:
+          type: string
+      required: [id, code, discount_type, discount_value, status, title]
+
+    ReferralInfo:
+      type: object
+      properties:
+        code:
+          type: string
+        friends_referred:
+          type: integer
+        bonus_earned:
+          type: number
+      required: [code, friends_referred, bonus_earned]
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        user_name:
+          type: string
+        user_handle:
+          type: string
+        user_avatar:
+          type: string
+        pet_id:
+          type: string
+        pet_name:
+          type: string
+        type:
+          type: string
+          enum: [photo, video, text, question, review]
+        caption:
+          type: string
+        media_urls:
+          type: array
+          items:
+            type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        like_count:
+          type: integer
+        comment_count:
+          type: integer
+        is_liked:
+          type: boolean
+        is_bookmarked:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, user_id, user_name, user_handle, type, caption, media_urls, like_count, comment_count, is_liked, is_bookmarked, created_at]
+
+    PostsResponse:
+      type: object
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Post"
+        total:
+          type: integer
+        has_more:
+          type: boolean
+      required: [posts, total, has_more]
+
+    CreatePostRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [photo, video, text, question, review]
+        caption:
+          type: string
+        media_urls:
+          type: array
+          items:
+            type: string
+        pet_id:
+          type: string
+        hashtags:
+          type: array
+          items:
+            type: string
+        audience:
+          type: string
+          enum: [public, followers]
+      required: [type, caption]
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        user_name:
+          type: string
+        user_avatar:
+          type: string
+        body:
+          type: string
+        parent_id:
+          type: string
+        like_count:
+          type: integer
+        replies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Comment"
+        created_at:
+          type: string
+      required: [id, user_id, user_name, body, like_count, created_at]
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        user_name:
+          type: string
+        user_avatar:
+          type: string
+        pet_type:
+          type: string
+        topic:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        answer_count:
+          type: integer
+        upvote_count:
+          type: integer
+        is_answered:
+          type: boolean
+        has_vet_answer:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, user_id, user_name, title, answer_count, upvote_count, is_answered, created_at]
+
+    Answer:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        user_name:
+          type: string
+        user_avatar:
+          type: string
+        body:
+          type: string
+        upvote_count:
+          type: integer
+        is_vet_verified:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, user_id, user_name, body, upvote_count, is_vet_verified, created_at]
+
+    QuestionDetail:
+      type: object
+      properties:
+        question:
+          $ref: "#/components/schemas/Question"
+        vet_answer:
+          $ref: "#/components/schemas/Answer"
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Answer"
+      required: [question, answers]
+
+    CreateQuestionRequest:
+      type: object
+      properties:
+        pet_type:
+          type: string
+        topic:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        media_urls:
+          type: array
+          items:
+            type: string
+        audience:
+          type: string
+          enum: [public, followers]
+      required: [title, body]
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        image_url:
+          type: string
+        date:
+          type: string
+        time:
+          type: string
+        venue:
+          type: string
+        attendees_count:
+          type: integer
+        is_going:
+          type: boolean
+        organizer:
+          type: string
+      required: [id, name, date, time, venue, attendees_count, is_going]
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        pet_id:
+          type: string
+        pet_name:
+          type: string
+        pet_avatar:
+          type: string
+        owner_name:
+          type: string
+        owner_handle:
+          type: string
+        vote_count:
+          type: integer
+        is_voted:
+          type: boolean
+      required: [rank, pet_id, pet_name, vote_count, is_voted]
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+        sender_id:
+          type: string
+        receiver_id:
+          type: string
+        body:
+          type: string
+        media_url:
+          type: string
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, sender_id, receiver_id, body, is_read, created_at]
+
+    Conversation:
+      type: object
+      properties:
+        user_id:
+          type: string
+        user_name:
+          type: string
+        user_handle:
+          type: string
+        user_avatar:
+          type: string
+        is_online:
+          type: boolean
+        last_message:
+          type: string
+        last_message_at:
+          type: string
+        unread_count:
+          type: integer
+      required: [user_id, user_name, user_handle, last_message, last_message_at, unread_count]
+
+    PublicProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        handle:
+          type: string
+        avatar_url:
+          type: string
+        bio:
+          type: string
+        city:
+          type: string
+        is_verified:
+          type: boolean
+        followers_count:
+          type: integer
+        following_count:
+          type: integer
+        posts_count:
+          type: integer
+        is_following:
+          type: boolean
+        badges:
+          type: array
+          items:
+            type: string
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Post"
+      required: [id, name, handle, followers_count, following_count, posts_count, is_following, posts]
+
+    FollowUser:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        handle:
+          type: string
+        avatar_url:
+          type: string
+        is_following:
+          type: boolean
+        is_mutual:
+          type: boolean
+      required: [id, name, handle, is_following]
+
+    RewardsResponse:
+      type: object
+      properties:
+        balance:
+          type: integer
+        tier:
+          type: string
+          enum: [Silver, Gold, Platinum]
+        next_tier_points:
+          type: integer
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/RewardTransaction"
+        total:
+          type: integer
+      required: [balance, tier, next_tier_points, transactions, total]
+
+    RewardTransaction:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [earn, redeem]
+        amount:
+          type: integer
+        description:
+          type: string
+        created_at:
+          type: string
+      required: [id, type, amount, description, created_at]
+
+    Article:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        author_name:
+          type: string
+        author_avatar:
+          type: string
+        author_role:
+          type: string
+        cover_url:
+          type: string
+        body_html:
+          type: string
+        category:
+          type: string
+        pet_types:
+          type: array
+          items:
+            type: string
+        read_time_mins:
+          type: integer
+        is_bookmarked:
+          type: boolean
+        is_expert:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, title, author_name, cover_url, category, read_time_mins, created_at]
+
+    BreedInfo:
+      type: object
+      properties:
+        id:
+          type: string
+        species:
+          type: string
+        name:
+          type: string
+        origin:
+          type: string
+        weight_range:
+          type: string
+        height_range:
+          type: string
+        lifespan:
+          type: string
+        energy_level:
+          type: string
+        temperament:
+          type: array
+          items:
+            type: string
+        health_issues:
+          type: array
+          items:
+            type: string
+        image_url:
+          type: string
+      required: [id, species, name, image_url]
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [order, community, health, offer, system]
+        title:
+          type: string
+        body:
+          type: string
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+        data:
+          type: object
+          properties:
+            screen:
+              type: string
+            id:
+              type: string
+          required: []
+      required: [id, type, title, body, is_read, created_at]

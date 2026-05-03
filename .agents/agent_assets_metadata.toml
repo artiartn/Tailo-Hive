@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "EvAgkI3N9SRRK_x0w0k_m"
+uri = "file://artifacts/tailohive/assets/images/icon.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Y9ISxjw-4hznbrTwRYLi1"
+uri = "file://artifacts/tailohive/assets/images/hero_banner.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "0LTFZscVmyfB1p3J_VxQc"
+uri = "file://artifacts/tailohive/assets/images/pet_placeholder.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "x3U4PhGSbOmLIX3tfwusk"
+uri = "file://artifacts/tailohive/assets/images/product_placeholder.png"
+type = "image"
+title = "generated_image"

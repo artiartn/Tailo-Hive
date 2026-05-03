@@ -1,0 +1,793 @@
+TAILOHIVE — COMPLETE REPLIT PROMPT
+======================================================================
+
+App: TailoHive | Pet E-Commerce + Community | React Native + Python FastAPI
+Design: #FF7043 Primary | #B2DFD8 Secondary | #263238 Tertiary
+======================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MASTER PROMPT — PASTE THIS FIRST INTO REPLIT AGENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PROJECT: TailoHive — Pet E-Commerce + Community Mobile App
+
+Build a complete, production-ready mobile application called TailoHive — a premium pet e-commerce platform combined with a social community for pet lovers. Build it as a React Native (Expo) frontend with a Python FastAPI backend.
+
+━━ TECH STACK ━━
+Frontend:     React Native with Expo (SDK 51+), TypeScript
+Navigation:   React Navigation 6 (Stack + Bottom Tab + Drawer)
+State:        Zustand for global state, React Query (TanStack) for server state
+Styling:      StyleSheet API + custom theme system (no third-party UI lib)
+Backend:      Python FastAPI with SQLAlchemy ORM
+Database:     PostgreSQL (primary) + Redis (sessions/cache)
+Auth:         JWT access + refresh tokens, Google OAuth, OTP via Twilio
+Payments:     Razorpay SDK integration
+Storage:      AWS S3 presigned URLs for media uploads
+Push:         Firebase Cloud Messaging (expo-notifications)
+Maps:         react-native-maps + Google Maps SDK
+Animations:  react-native-reanimated 3 + Lottie (lottie-react-native)
+Icons:        @expo/vector-icons (Ionicons + MaterialCommunityIcons)
+Images:       expo-image (fast caching), expo-image-picker
+Forms:        react-hook-form + zod validation
+HTTP:         axios with interceptors for auth token refresh
+
+━━ DESIGN SYSTEM (apply to every screen) ━━
+// src/theme/colors.ts
+export const colors = {
+  primary:        '#FF7043',   // terracotta-orange — CTAs, active states, prices
+  primaryLight:   '#FF8A65',
+  primaryDark:    '#E64A19',
+  primaryBg:      '#FFF3F0',   // light tint for backgrounds
+  secondary:      '#B2DFD8',   // mint-teal — category tiles, success, accents
+  secondaryDark:  '#4DB6AC',
+  secondaryBg:    '#E0F2F1',
+  tertiary:       '#263238',   // charcoal — nav bg, dark elements
+  tertiaryLight:  '#37474F',
+  neutral:        '#F5F5F5',   // main app background
+  surface:        '#FFFFFF',   // cards, modals
+  surfaceAlt:     '#FAFAFA',
+  textPrimary:    '#1A1A1A',
+  textSecondary:  '#757575',
+  textTertiary:   '#BDBDBD',
+  divider:        '#EEEEEE',
+  success:        '#4CAF50',
+  warning:        '#FF9800',
+  error:          '#F44336',
+  star:           '#FFC107',
+}
+
+// src/theme/typography.ts
+export const fonts = {
+  display:  'Fraunces_700Bold',    // hero titles, pet names (expo-google-fonts)
+  heading:  'Nunito_800ExtraBold',
+  subhead:  'Nunito_700Bold',
+  body:     'Nunito_400Regular',
+  bodyMed:  'Nunito_600SemiBold',
+  label:    'Nunito_700Bold',
+  mono:     'JetBrainsMono_400Regular',
+}
+
+// src/theme/spacing.ts
+export const spacing = {
+  xs: 4, sm: 8, md: 12, base: 16, lg: 20, xl: 24, xxl: 32, xxxl: 48,
+}
+export const radius = {
+  sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, full: 9999,
+}
+export const shadow = {
+  sm:  { shadowColor:'#000', shadowOffset:{width:0,height:1}, shadowOpacity:0.06, shadowRadius:4,  elevation:2 },
+  md:  { shadowColor:'#000', shadowOffset:{width:0,height:2}, shadowOpacity:0.09, shadowRadius:8,  elevation:4 },
+  lg:  { shadowColor:'#000', shadowOffset:{width:0,height:4}, shadowOpacity:0.12, shadowRadius:16, elevation:8 },
+}
+
+━━ SHARED COMPONENTS (build these first in src/components/) ━━
+Build every reusable component before screens:
+
+Button.tsx          — variant: 'primary'|'secondary'|'outline'|'ghost'|'danger', size: 'sm'|'md'|'lg', loading state, disabled state, icon prop
+Input.tsx           — label, error, leftIcon, rightIcon, secure, multiline variants
+Card.tsx            — white, 16-20px radius, shadow.md, padding prop
+ProductCard.tsx     — horizontal + vertical variants, wishlist toggle, add-to-cart, badge, rating
+PetAvatar.tsx       — circular image, double ring (white inner + #FF7043 outer), size prop
+SectionHeader.tsx   — title (bold serif left) + "View All" (#FF7043 right)
+CategoryTile.tsx    — large rounded square, alternating mint/salmon tint bg, icon in white circle, label
+SearchBar.tsx       — grey bg input, magnifier icon, mic icon, #FF7043 focus border
+Badge.tsx           — filled + outlined variants, size, color
+StarRating.tsx      — interactive + display modes, #FF7043 filled stars
+BottomSheet.tsx     — reanimated drag-to-dismiss, backdrop blur, handle bar
+SkeletonLoader.tsx  — animated shimmer placeholder for loading states
+EmptyState.tsx      — illustration slot, title, subtitle, CTA button
+TabBar.tsx          — custom bottom nav: Home, Shop, Community, Profile tabs
+PostCard.tsx        — community post: avatar, username, media, caption, hashtags, actions
+CountdownTimer.tsx  — HH:MM:SS live countdown in boxes
+ProgressBar.tsx     — #FF7043 filled track
+PetStoryCircle.tsx  — pet photo circle with #FF7043 double-ring border + name
+
+━━ NAVIGATION STRUCTURE ━━
+RootNavigator
+  ├── AuthStack         (not logged in)
+  │     ├── SplashScreen
+  │     ├── OnboardingScreen
+  │     ├── LoginScreen
+  │     ├── SignUpScreen
+  │     ├── OTPScreen
+  │     └── PetSetupScreen
+  └── MainTabs          (logged in — Bottom Tab Navigator)
+        ├── HomeStack
+        │     ├── HomeScreen
+        │     ├── SearchScreen
+        │     ├── SearchResultsScreen
+        │     ├── FlashSaleScreen
+        │     └── BrandLandingScreen
+        ├── ShopStack
+        │     ├── AllCategoriesScreen
+        │     ├── SubCategoryScreen
+        │     ├── ProductListScreen
+        │     ├── ProductDetailScreen
+        │     ├── ProductReviewsScreen
+        │     ├── WriteReviewScreen
+        │     └── RecentlyViewedScreen
+        ├── CommunityStack
+        │     ├── CommunityFeedScreen
+        │     ├── CreatePostScreen
+        │     ├── PostDetailScreen
+        │     ├── QAFeedScreen
+        │     ├── AskQuestionScreen
+        │     ├── QuestionDetailScreen
+        │     ├── GalleryScreen
+        │     ├── LeaderboardScreen
+        │     ├── EventsScreen
+        │     ├── UserPublicProfileScreen
+        │     ├── FollowersScreen
+        │     ├── DirectMessagesScreen
+        │     ├── DMConversationScreen
+        │     ├── HashtagScreen
+        │     └── MyCommunityActivityScreen
+        └── ProfileStack
+              ├── ProfileScreen
+              ├── EditProfileScreen
+              ├── PetListScreen
+              ├── PetProfileScreen
+              ├── PetSetupEditScreen
+              ├── VaccinationScreen
+              ├── TailPointsScreen
+              ├── OrdersScreen
+              ├── OrderDetailScreen
+              ├── OrderTrackingScreen
+              ├── CancelOrderScreen
+              ├── ReturnRequestScreen
+              ├── CartScreen
+              ├── CheckoutAddressScreen
+              ├── CheckoutPaymentScreen
+              ├── OrderReviewScreen
+              ├── OrderConfirmationScreen
+              ├── WishlistScreen
+              ├── SubscribeScreen
+              ├── BuyAgainScreen
+              ├── SavedAddressesScreen
+              ├── PaymentMethodsScreen
+              ├── CouponsScreen
+              ├── ReferEarnScreen
+              ├── BookingsScreen
+              ├── ServicesHubScreen
+              ├── GroomingBookScreen
+              ├── VetListScreen
+              ├── VetSessionScreen
+              ├── PharmacyScreen
+              ├── BoardingScreen
+              ├── DogWalkingScreen
+              ├── LearnHubScreen
+              ├── ArticleDetailScreen
+              ├── BreedGuideScreen
+              ├── SavedArticlesScreen
+              ├── NotificationsScreen
+              ├── NotifPreferencesScreen
+              ├── HelpSupportScreen
+              ├── RaiseTicketScreen
+              └── AppSettingsScreen
+
+━━ BACKEND API STRUCTURE (FastAPI) ━━
+Routers:
+  /api/auth        — register, login, refresh, OTP send/verify, Google OAuth
+  /api/users       — profile CRUD, pet profiles, health records
+  /api/products    — list, detail, search, filter, variants, inventory
+  /api/categories  — tree structure, featured
+  /api/cart        — add, update qty, remove, apply coupon
+  /api/orders      — place, list, detail, cancel, return, tracking
+  /api/payments    — Razorpay order create, webhook verify
+  /api/services    — grooming/vet/boarding booking CRUD
+  /api/community   — posts CRUD, likes, comments, Q&A, follow/unfollow, DMs
+  /api/rewards     — TailPoints balance, history, redeem
+  /api/content     — articles, breed guides, bookmarks
+  /api/search      — global search with Elasticsearch-like filtering
+  /api/upload      — S3 presigned URL generation
+  /api/notifications — FCM send, preferences
+
+Database Models: User, Pet, Product, Category, Cart, CartItem, Order, OrderItem, Address, Payment, Service, Booking, Post, Comment, Like, Follow, Message, Question, Answer, Article, VaccinationRecord, TailPointTransaction, Coupon, Review, Notification
+
+Middleware: JWT auth, CORS, rate limiting, request logging, error handling
+
+━━ FOLDER STRUCTURE ━━
+tailohive/
+├── frontend/                    # React Native Expo app
+│   ├── app.json
+│   ├── App.tsx
+│   ├── src/
+│   │   ├── navigation/
+│   │   ├── screens/
+│   │   │   ├── auth/
+│   │   │   ├── home/
+│   │   │   ├── shop/
+│   │   │   ├── cart/
+│   │   │   ├── orders/
+│   │   │   ├── services/
+│   │   │   ├── community/
+│   │   │   ├── profile/
+│   │   │   ├── content/
+│   │   │   └── settings/
+│   │   ├── components/
+│   │   │   ├── common/
+│   │   │   ├── product/
+│   │   │   ├── community/
+│   │   │   └── pet/
+│   │   ├── store/               # Zustand stores
+│   │   ├── hooks/               # custom hooks
+│   │   ├── api/                 # axios instances + React Query hooks
+│   │   ├── theme/               # colors, typography, spacing
+│   │   ├── utils/
+│   │   └── types/
+└── backend/                     # FastAPI
+    ├── main.py
+    ├── requirements.txt
+    ├── alembic/                 # DB migrations
+    ├── app/
+    │   ├── routers/
+    │   ├── models/
+    │   ├── schemas/
+    │   ├── services/
+    │   ├── middleware/
+    │   └── utils/
+    └── tests/
+
+Build all screens with real data flow: API calls via React Query, loading/error/empty states on every screen, optimistic updates where appropriate, proper TypeScript types throughout. Every button must be functional. Every form must validate with Zod. Use realistic mock data seeded in the DB for development.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AUTH & ONBOARDING SCREENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 7 Auth screens in src/screens/auth/
+
+SplashScreen.tsx
+Full-screen background color #FF7043. Center: animated TailoHive logo — paw print SVG icon (white) + "TailoHive" wordmark below in Fraunces_700Bold white 32pt. Below: tagline "For Every Paw, With Love" Nunito_400Regular white 14pt. Use Animated.Value to fade+scale in logo on mount. Auto-navigate to Onboarding if first launch (AsyncStorage check) else HomeScreen after 2.5s.
+
+OnboardingScreen.tsx
+3-slide horizontal FlatList with pagingEnabled. Each slide:
+- Slide 1: Illustration area (large rounded card, #FFF3F0 bg, center pet shopping image placeholder via picsum), title "Shop for Your Best Friend" bold serif 26pt, subtitle 14pt grey
+- Slide 2: #E0F2F1 bg illustration, title "Connect with Pet Lovers"
+- Slide 3: #F3E5F5 bg illustration, title "Expert Care at Your Doorstep"
+Bottom: dot pagination (active dot #FF7043 wide pill, inactive grey circle), "Next" primary button, "Skip" ghost text link. Last slide shows "Get Started" button navigating to LoginScreen.
+
+LoginScreen.tsx
+White bg. Top 30%: TailoHive logo centered + "Welcome Back" Fraunces 28pt bold. Form: Email Input + Password Input (eye toggle). "Forgot Password?" #FF7043 right-aligned TouchableOpacity. "Log In" primary Button full-width. Divider with "or continue with" grey text. Row of 3 social buttons (Google logo + "Google", Apple logo + "Apple", phone icon + "Phone OTP") as outlined pills in #263238. Bottom: "Don't have an account? Sign Up" with Sign Up in #FF7043. Handle login API call: POST /api/auth/login, store JWT in SecureStore, navigate to MainTabs on success.
+
+SignUpScreen.tsx
+Same layout as Login. Fields: Full Name, Email, Phone Number, Password, Confirm Password, Referral Code (optional, grey). Terms checkbox with #FF7043 checkmark. "Create Account" primary button. API: POST /api/auth/register.
+
+OTPScreen.tsx
+Centered. Large phone icon in #B2DFD8 circle (80pt). "Verify Your Number" Fraunces 24pt bold. Masked phone number display. 6 individual TextInput boxes in a row — each 48×56pt, #F5F5F5 bg, #FF7043 border when focused, Nunito_700Bold 22pt centered. Auto-advance on digit entry. Backspace goes to previous box. "Resend OTP in 0:59" countdown in grey (enabled when 0). "Verify" primary button. API: POST /api/auth/otp/verify.
+
+ForgotPasswordScreen.tsx
+3-step flow within same screen using state:
+- Step 1: Email input + "Send OTP" button
+- Step 2: OTP boxes (reuse OTP component)
+- Step 3: New Password + Confirm Password inputs + "Reset Password" button
+Show step progress dots at top. Success state: green checkmark animation + "Password Reset!" + "Back to Login" button.
+
+PetSetupScreen.tsx
+Warm #FFF8F5 background. "Tell us about your pet!" Fraunces 26pt bold + paw icon. Pet type grid: 2×3 TouchableOpacity tiles (Dog, Cat, Bird, Fish, Rabbit, Other) — each large rounded square 150pt, #B2DFD8 tint bg default, #FF7043 fill + white label when selected, cute icon per type. Below: pet name TextInput, breed TextInput, age (number pad), weight (number pad). "Add Pet Photo" camera button. "Let's Go!" primary button + "Skip for now" ghost link. API: POST /api/users/pets.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HOME & DISCOVERY SCREENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 5 Home screens in src/screens/home/
+
+HomeScreen.tsx
+ScrollView with #F5F5F5 background. Use React Query to fetch all sections in parallel.
+
+TOP BAR: White bg, shadow.sm. Left: paw icon + "TailoHive" Fraunces 20pt. Right: IconButton (bell, navigate to Notifications) + IconButton (cart, navigate to Cart with badge showing cart count from Zustand cartStore).
+
+PET STORIES ROW: Horizontal FlatList of PetStoryCircle components. First item always "Add Pet" with + icon. Fetch from /api/users/pets. Tap to view PetProfileScreen.
+
+HERO BANNER: TouchableOpacity navigating to FlashSaleScreen. Large rounded card (20px radius, 200pt height, mx:16). Background: linear gradient from warm brown to transparent overlaying a dog-in-sweater image (use a placeholder photo from picsum.photos/400/200?random=1). Overlay content: "NEW ARRIVAL" #FF7043 pill badge, "Cozy Vibes for\nYour Best Friend" white Fraunces 28pt bold, "Shop the Look →" #FF7043 filled pill button.
+
+EXPLORE ESSENTIALS: SectionHeader "Explore Essentials" + "View All". 2×2 grid of CategoryTile: Pet Food (#B2DFD8 tint, fork icon), Fun Toys (#FF7043 tint, sports-baseball icon), Treats (#B2DFD8 tint, gift icon), Care (#FF7043 tint, medkit icon). Each 160pt height. Navigate to SubCategoryScreen on press.
+
+FLASH SALE STRIP: Rounded card #263238 bg, mx:16. Left: lightning bolt icon + "Flash Sale" white label. Right: CountdownTimer component. Tap navigates to FlashSaleScreen.
+
+BEST SELLERS: SectionHeader. Horizontal FlatList of ProductCard (vertical variant, width 160pt). Fetch from GET /api/products?sort=bestseller&limit=10.
+
+PET SERVICES GRID: SectionHeader "Pet Services" + "Book Now". 2×2 grid: Grooming (scissors, #B2DFD8 tint), Vet Consult (stethoscope, #FF7043 tint), Boarding (home, #B2DFD8 tint), Dog Walking (walk icon, #FF7043 tint). Navigate to respective booking screens.
+
+NEW ARRIVALS: SectionHeader. Horizontal FlatList of ProductCard. Fetch from GET /api/products?sort=newest&limit=10.
+
+PERSONALISED PICKS: SectionHeader "Just for [Pet Name]". Horizontal FlatList. Fetch from GET /api/products/recommended.
+
+SearchScreen.tsx
+White bg. Top: SearchBar with autoFocus, back button, mic button (expo-speech). Below: "Recent Searches" — horizontal chip FlatList of recent terms from AsyncStorage, each chip has ✕ to remove. "Trending Searches" — numbered list of trending terms from GET /api/search/trending. "Browse by Category" — compact 3-column category icon grid. On text change after 300ms debounce, fetch suggestions from GET /api/search/suggest?q=. On submit, navigate to SearchResultsScreen.
+
+SearchResultsScreen.tsx
+Receives query as route param. Top: SearchBar (pre-filled), filter icon, list/grid toggle. Filter chips horizontal scroll: All, Food, Toys, Grooming, Health + dynamic brand chips from results. Sort bottom sheet: Relevance, Price Low-High, Price High-Low, Rating, Newest. 2-column FlatList of ProductCard. "Sponsored" badge (amber) on select items. Pagination with infinite scroll (useInfiniteQuery). Empty state with EmptyState component.
+
+FlashSaleScreen.tsx
+Top: #263238 bg header, "Flash Sale" white bold, "Ends in" + CountdownTimer boxes in #FF7043 rounded squares. Below on #F5F5F5: 2-column product grid with large "% OFF" badges in #FF7043. ProgressBar showing stock remaining for limited-stock items. Add to cart directly from grid.
+
+BrandLandingScreen.tsx
+Receives brand_id as route param. GET /api/brands/:id. Full-bleed brand hero image (Expo Image). Brand logo overlay + name Fraunces 22pt bold. "About the Brand" Card with text. "Top Products" SectionHeader + horizontal ProductCard scroll. "Shop All" primary Button. Share icon in header.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SHOP & PRODUCT CATALOGUE SCREENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 8 Shop screens in src/screens/shop/
+
+AllCategoriesScreen.tsx
+"Shop by Pet" Fraunces 24pt heading. 2×3 FlatList of large CategoryTile (Dog, Cat, Bird, Fish, Small Animals, Reptiles). Fetch from GET /api/categories. Navigate to SubCategoryScreen with pet_type param on press.
+
+SubCategoryScreen.tsx
+Header shows pet type name + paw icon. Horizontal sub-category chip scroll: Food, Treats, Toys, Grooming, Health, Accessories, Apparel, Housing, Training — active chip #FF7043 filled. Featured banner card (category-specific image from API). Product grid rendered below. Navigate to ProductListScreen on chip press.
+
+ProductListScreen.tsx
+Header: category name + filter icon (bottom sheet trigger) + grid/list toggle icon. Filter chips row below. 2-column FlatList using FlashList for performance. Each ProductCard (vertical variant): product image (Expo Image with rounded bg tint), "SALE" badge if discounted, brand 10pt grey caps, name 13pt bold, StarRating display, price #FF7043 bold, original price strikethrough, "+" add-to-cart button in #FF7043 rounded square (triggers addToCart in cartStore + toast feedback). Sponsored badge in amber on 2nd and 5th items. useInfiniteQuery for pagination.
+
+FilterSortBottomSheet: reanimated drag-to-dismiss. Price range slider (react-native-slider, #FF7043 track). Brand checkbox list. Rating filter (star row tap). Discount % chips. "Apply Filters" primary Button. "Reset" ghost Button.
+
+ProductDetailScreen.tsx
+Full PDP. Back arrow + cart icon (badge) + share icon in header.
+
+IMAGE CAROUSEL: FlatList pagingEnabled of product images (250pt height), dot indicators, colored tinted bg per image (#FFF3F0 default). Image zoom on tap (react-native-image-zoom-viewer).
+
+CONTENT SECTION (ScrollView):
+- Brand name 11pt grey uppercase
+- Product name Fraunces 20pt bold
+- StarRating (interactive: 4.8, tappable navigates to Reviews)
+- Price row: #FF7043 large price, strikethrough original, "#XX% OFF" #4CAF50 chip
+- Variant selectors (size, flavour): horizontal pill rows, selected = #FF7043 border + tint
+- "Add to Wishlist" heart toggle (calls POST /api/wishlist)
+- Description Accordion (react-native-collapsible)
+- Ingredients Accordion
+- How to Use Accordion
+- Delivery Info Card: #E0F2F1 bg, truck icon, "Free delivery by Tomorrow"
+- "Customers Also Bought" horizontal ProductCard scroll
+- Review preview (top 2 reviews) + "See All Reviews" link
+
+STICKY BOTTOM BAR: White, shadow.lg. "♡ Wishlist" outlined button (40%) + "Add to Cart" primary #FF7043 pill (60%) with Animated press feedback. Calls POST /api/cart/add.
+
+ProductReviewsScreen.tsx
+Large 4.8 rating in #FF7043 Fraunces 42pt. Star breakdown bars (5→1 star, ProgressBar per row). "Photos from Buyers" horizontal ScrollView of rounded image thumbnails. Review cards: PetAvatar, name bold, StarRating, "Verified Buyer" #B2DFD8 badge, review text, date, helpful count + thumbs-up. Fetch from GET /api/products/:id/reviews with infinite scroll.
+
+WriteReviewScreen.tsx
+"Rate Your Purchase" heading. Product mini-card at top. Large interactive 5-star row (Animated scale on press, fill #FF7043). Text review TextInput multiline (#F5F5F5 bg). "Add Photos" grid: 3×3 tappable cells, first N filled with chosen images, last always "+" (expo-image-picker). Submit calls POST /api/reviews.
+
+RecentlyViewedScreen.tsx
+"Recently Viewed" heading + "Clear All" #FF7043 right. 2-column ProductCard grid. Data from AsyncStorage (log each PDP visit). Empty state with EmptyState component.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CART & CHECKOUT SCREENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 7 Cart & Checkout screens in src/screens/cart/
+
+CartScreen.tsx
+"My Cart" Fraunces 24pt + item count badge. Fetch from GET /api/cart.
+
+Cart item rows (white Card, swipe-to-delete via react-native-swipeable): Expo Image (60×60, rounded, tinted bg), brand + name, variant chip (grey pill), qty control (− num + in #F5F5F5 strip, calls PATCH /api/cart/item/:id), price #FF7043, delete icon. Animated removal.
+
+Coupon row: TextInput + "Apply" #FF7043 Button. Calls POST /api/cart/coupon. Show success (green badge with discount text) or error state.
+
+Order Summary Card (white, rounded):
+- Subtotal
+- Delivery: "FREE" in #4CAF50 (or amount if below threshold)
+- Discount: negative in #4CAF50 (if coupon applied)
+- Taxes (GST)
+- Divider line
+- Total: bold 18pt
+
+"Proceed to Checkout →" primary Button full-width. Navigates to CheckoutAddressScreen.
+
+"You May Also Like": horizontal ProductCard scroll (GET /api/products/recommended?cart=true).
+
+Empty cart state: EmptyState with shopping bag illustration + "Start Shopping" Button.
+
+CheckoutAddressScreen.tsx
+"Deliver To" heading. Fetch GET /api/users/addresses. Address Cards: home/work icon (Ionicons), name bold, full address, "Default" #B2DFD8 chip, "Edit" #FF7043 TouchableOpacity. Selected card has #FF7043 2px border + radio-button filled #FF7043. Swipe-right to set default. "+ Add New Address" dashed #FF7043 border card → opens AddAddressBottomSheet. AddAddressBottomSheet: full address form (react-hook-form + zod), map pin picker (react-native-maps), address type selector, "Save Address" primary Button. "Continue" primary Button bottom.
+
+CheckoutPaymentScreen.tsx
+"Payment" heading. Sections (Accordion groups):
+- UPI: TextInput for UPI ID + pay button, OR saved UPI chips (GPay/PhonePe logo)
+- Cards: saved cards with masked number + card logo, "Add Card" row
+- Wallets: Paytm, PhonePe, Amazon Pay icon chips
+- COD: toggle (disabled if order above threshold)
+- TailPoints: toggle showing balance, discount calculation
+Selected method has #FF7043 left border indicator. "Pay ₹X,XXX" primary Button. Calls POST /api/payments/create-order (Razorpay), then opens Razorpay checkout, on success calls POST /api/payments/verify.
+
+OrderReviewScreen.tsx
+"Review Order" heading. Summary sections: "Delivering to" mini card, "Items (X)" expandable, "Payment" mini card, price breakdown. Delivery slot chips: time options, active in #FF7043. "Place Order" large primary Button + lock icon. Trust badge row: "Secure Payment", "Easy Returns", "24/7 Support" — icon + label cells.
+
+PaymentProcessingScreen.tsx
+Centered on white bg. TailoHive paw logo. Animated circular progress (#FF7043). "Processing your payment..." Nunito_600 16pt. "Please do not press back" grey 12pt. Navigates automatically on API response.
+
+OrderConfirmationScreen.tsx
+Success animation: Lottie confetti + checkmark in #FF7043 circle. "Order Placed!" Fraunces 28pt bold. Order ID grey monospace. "Estimated Delivery: [date]" with calendar icon. TailPoints card (#B2DFD8 tint bg): "+150 TailPoints earned! Total: X,XXX pts". Two buttons: "Track Order" primary, "Continue Shopping" ghost. Share row: WhatsApp, Instagram, Copy icons.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ORDERS & TRACKING SCREENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 6 Order screens in src/screens/orders/
+
+OrdersScreen.tsx
+Tab bar: Active | Delivered | Cancelled — custom top tabs with #FF7043 underline indicator. Each tab: FlatList of Order Cards. Order Card (white Card, shadow.sm): product image row (3 stacked thumbnails), order number monospace grey, status Chip (Active=#FF7043 tint, Delivered=#B2DFD8 tint, Cancelled=grey), date, total amount. Actions row: "Track" Button (Active only) + "Reorder" Button + "Rate" Button (Delivered only). Fetch GET /api/orders?status=. Swipe-to-reorder on Delivered.
+
+OrderDetailScreen.tsx
+Header card: #263238 bg, "Order #XXXXX" white Nunito_700 14pt, date white, status Chip. Items section: each OrderItem as mini Card (image, name, qty, price). Price breakdown table rows. Delivery address Card. Payment method Card. "Download Invoice" ghost Button (opens PDF via expo-file-system). "Chat Support" #FF7043 outlined Button. If order cancellable, show "Cancel Order" #F44336 ghost Button.
+
+OrderTrackingScreen.tsx
+Top half (300pt): react-native-maps MapView showing delivery agent marker (custom paw-icon marker) + user location marker. ETA overlay card bottom of map: "Arriving in X min" large #FF7043 Fraunces 32pt + "Track live" subtext. Bottom sheet (drag up): 4-step ProgressStepper — each step has icon, label, timestamp. Completed steps: #FF7043 filled circle + line. Current step: animated pulsing #FF7043 dot. Pending: grey. Delivery agent card below stepper: avatar, name bold, rating stars, phone CallButton. Poll GET /api/orders/:id/tracking every 30s.
+
+CancelOrderScreen.tsx
+"Cancel Order" heading. Product summary mini Card. "Reason for Cancellation" label. RadioButton list of reasons (Ionicons radio-button-on in #FF7043 when selected). Refund info Card (#E0F2F1 tint): refund method, "Credited within 5-7 business days". "Confirm Cancellation" Button variant='danger'. "Keep Order" ghost Button. Calls DELETE /api/orders/:id.
+
+ReturnRequestScreen.tsx
+3-step flow with ProgressBar at top (steps: Select Items → Reason & Proof → Pickup):
+Step 1: Checkbox list of order items (#FF7043 checkmark when selected).
+Step 2: Reason radio list + photo upload grid (expo-image-picker, 4 cells max) + description TextInput.
+Step 3: Pickup date/time slot chips + refund method radio (Original payment / Store credit / TailPoints). "Submit Return Request" primary Button. Calls POST /api/orders/:id/return.
+
+RateOrderScreen.tsx
+"How was your order?" Fraunces 22pt bold. Each ordered product as Card: image + name + 5-star interactive row (fill #FF7043). Overall delivery experience rating section. "Add Photos" image picker grid. Review TextInput. "Submit Review" primary Button. Calls POST /api/reviews/bulk.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PET SERVICES SCREENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 8 Service screens in src/screens/services/
+
+ServicesHubScreen.tsx
+"Pet Services" Fraunces 26pt. 2×3 FlatList of large service tiles (Grooming, Vet Consult, Boarding, Dog Walking, Daycare, Training). Each tile: 160pt rounded square, alternating #B2DFD8 and #FF7043 tint backgrounds, outlined Ionicons icon (50pt) in white circle center, service name bold 14pt, "From ₹XXX" grey 11pt, "Book Now" #FF7043 pill badge. Featured promo banner card above grid.
+
+GroomingBookScreen.tsx
+"Book Grooming" heading. Service type chips: Bath, Haircut, Full Grooming Spa (active in #FF7043). Location toggle: At Home / Salon (segmented control). Calendar: horizontal date strip (next 14 days), selected date has #FF7043 circle. Time slots: 2-column chip grid, available slots normal, selected #FF7043 filled, full slots grey + strikethrough. Groomer cards: horizontal scroll, photo circle, name, StarRating, "X bookings this month", "Select" Button. Price summary Card: service + location + add-ons + total. "Confirm Booking" primary Button. Calls POST /api/bookings.
+
+VetListScreen.tsx
+"Find a Vet" heading. Filter chips: All, Available Now, Dogs Specialist, Cats Specialist. Vet Cards: photo circle with #FF7043 ring, name Nunito_700Bold, specialisation grey, StarRating, fee #FF7043, green dot "Available Now" or grey "Next: 3:00 PM", consultation type icons (chat/video/call badges in #B2DFD8). "Book Consult" Button. Fetch GET /api/vets.
+
+VetSessionScreen.tsx
+Dark #263238 bg header. Remote video feed full area (react-native-webrtc or Agora SDK placeholder). User thumbnail 100×120pt bottom-right corner, rounded, draggable. Session timer top-center white monospace. Control bar bottom: mute (mic-off icon), camera toggle, chat icon (opens slide-up chat), share-file icon (expo-document-picker), end-call red pill button. On end: show session summary Card with vet name, duration, "Book Follow-Up" + "View Prescription" Buttons.
+
+PharmacyScreen.tsx
+"Pet Pharmacy" heading. "Upload Prescription" Card: dashed #FF7043 border, upload icon, "Tap to upload" — opens expo-document-picker. "OTC Medicines" SectionHeader. Product grid matching ProductListScreen style. Prescription-required products show "Rx" badge in #FF7043. Prescription verification pending state shown as amber banner.
+
+BoardingScreen.tsx
+Facility listing FlatList. Each Card: wide Expo Image (180pt height, rounded top corners), facility name Fraunces 18pt, location row (map-pin icon + text), amenity chips (#B2DFD8 bg: AC, Play Area, CCTV, Vet On-call), StarRating + review count, "From ₹XXX/night". Check-in/out date range picker (CalendarModal). Pet selector (which registered pet). Price calculator Card: nights × rate + extras = total. "Reserve Now" primary Button.
+
+DogWalkingScreen.tsx
+Walker listing FlatList. Walker Card: photo circle + "Verified" #B2DFD8 badge, name bold, "Background Verified" green chip, StarRating, X walks completed, ₹XX/walk. Schedule type: One-time / Daily / Weekly chips. Time picker. Duration chips: 30 min, 45 min, 60 min. "Book Walk" Button. Active Walk Screen: react-native-maps with live walker GPS (poll every 15s), walk duration timer, "End Walk" Button, post-walk summary Card.
+
+BookingsScreen.tsx
+"My Bookings" heading. Tab bar: Upcoming | Past. Booking Card: service icon in colored rounded square, service type Nunito_700Bold, provider name grey, date/time, status Chip, "View Details" TouchableOpacity. Actions: "Reschedule" (opens date picker BottomSheet) + "Cancel" ghost link. Empty state with EmptyState component per tab.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WISHLIST & SUBSCRIPTIONS SCREENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 4 Wishlist screens in src/screens/profile/
+
+WishlistScreen.tsx
+"My Wishlist" Fraunces 24pt + item count + share icon right. Fetch GET /api/wishlist. 2-column FlatList of ProductCard with wishlist variant: filled heart icon #F44336 top-right (tap removes via DELETE /api/wishlist/:id with optimistic update + undo Toast). "Price Drop!" badge in #FF7043 tint on items with price change. "Out of Stock" grey overlay with "Notify Me" Button. Swipe left → "Move to Cart" action (green). Empty state: EmptyState with heart illustration.
+
+BackInStockScreen.tsx
+"Back in Stock Alerts" heading. FlatList of alerted products: Expo Image thumbnail (60×60), product name bold, brand grey, current status indicator (In Stock = green, Out of Stock = grey), toggle "Notify Me" switch (#FF7043 when on). GET /api/wishlist/alerts. "You'll love these in stock now" SectionHeader + horizontal ProductCard scroll of currently available previously-alerted products.
+
+SubscribeScreen.tsx
+"Subscribe & Save" Fraunces 24pt. "Save 15% on recurring orders" Banner Card (#E0F2F1 bg, leaf icon, subtitle). Active subscriptions FlatList: product image, name, "Every 4 Weeks" #FF7043 pill, "Next delivery: [date]" bold, "Edit Frequency" → frequency picker BottomSheet (chips: Weekly/Biweekly/Monthly/Custom), "Skip Next Delivery" link, "Pause Subscription" link. "Add Products to Subscribe" primary Button navigates to ProductListScreen with subscribe_mode=true.
+
+BuyAgainScreen.tsx
+"Buy Again" heading + clock icon. FlatList 2-column grid. Each card: product image on tinted bg, product name 13pt bold, "Last ordered: [date]" 10pt grey, price #FF7043, "Add to Cart" one-tap Button in #FF7043. Calls POST /api/cart/add. GET /api/orders/buy-again. Empty state with cheerful illustration.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PROFILE & PET SCREENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 10 Profile screens in src/screens/profile/
+
+ProfileScreen.tsx
+#F5F5F5 bg. TOP SECTION (white Card): user PetAvatar (80pt), edit badge bottom-right, name Fraunces 22pt bold, "@handle" grey 13pt, city chip. Pet pills horizontal scroll (each: tiny pet photo + name in #FFF3F0 chip). Stats row (3-column: Orders | TailPoints | Posts — number Fraunces 20pt bold, label 10pt grey caps). "Edit Profile" ghost Button.
+
+MENU SECTIONS (each menu item is a white Card row): Shopping: My Orders (badge for active count), Wishlist, Coupons & Offers (badge for available count), Buy Again, Subscribe & Save. Account: Saved Addresses, Payment Methods, Notifications, Privacy. My Pets: Pet Profiles, Vaccination Records. Community: My Posts, Saved Posts. Services: My Bookings. App: Help & Support, App Settings, Refer & Earn. Logout: #F44336 text, no icon bg. Each row: colored icon in rounded square, title Nunito_700Bold 14pt, subtitle grey 11pt, chevron right. Fetch from useAuthStore + GET /api/users/me.
+
+PetProfileScreen.tsx
+Matches reference image exactly. Light #F5F5F5 bg. TOP: large rounded square pet photo (200pt height, rounded 24px), #FF7043 verified badge circle bottom-right. Pet name Fraunces 28pt bold centered. "Golden Retriever • 3 Years Old" grey 14pt centered. Stats pills row: AGE chip, WEIGHT chip, BADGES chip — each small rounded #F0F0F0 bg, label 9pt grey caps / value 15pt bold dark.
+
+"My Favorites" SectionHeader + "View All". Horizontal scroll of ProductCard. GET /api/pets/:id/favorites.
+
+"Curated Styles — [Pet Name]'s Wardrobe" SectionHeader. Featured wardrobe Card: large rounded card (dark #263238 bg, 220pt height), featured outfit image (illustration/photo), "WINTER COLLECTION" label + outfit name white overlay text, #FF7043 chip badge. Below: 2×2 product grid of wardrobe items (clothing, accessories for the pet). Last cell always "Add Item" with camera icon + dashed border. GET /api/pets/:id/wardrobe.
+
+EditProfileScreen.tsx
+Form page. Avatar TouchableOpacity (shows current image + "Change Photo" overlay) → expo-image-picker → upload to S3. react-hook-form fields: Full Name, Username (@handle), Phone, Email (verified badge if verified), City, Bio (multiline 100 char limit with counter). "Save Changes" primary Button (disabled until dirty). Calls PATCH /api/users/me.
+
+PetListScreen.tsx
+"My Pets" heading + "Add Pet" #FF7043 Button (top right, navigates to PetSetupScreen). FlatList of Pet Cards: pet photo circle with #FF7043 ring, name Fraunces 20pt bold, breed + age grey, "Primary Pet" #B2DFD8 badge on one, "Set as Primary" ghost link on others, edit icon (pencil), delete icon. Reorder via drag handle. "+ Add a New Pet" last card with dashed border. GET/POST/DELETE /api/users/pets.
+
+VaccinationScreen.tsx
+Pet selector chips at top (each registered pet). "Health Records" Fraunces 22pt + "Add Record" Button. Vertical timeline: left line #FF7043, circular dot per event. Vaccine Card: vaccine name bold 14pt, vet name grey, date, "Next Due: [date]" in #FF7043 bold, document icon (upload/view certificate). Overdue records shown in #F44336 tint card. "Add Vaccination" FAB in #FF7043 bottom-right. AddVaccineBottomSheet: vaccine name, date, vet, next due date, certificate upload. POST /api/pets/:id/vaccinations.
+
+TailPointsScreen.tsx
+Hero Card (#263238 bg, 180pt): "X,XXX" Fraunces 42pt white + "TailPoints" label, tier badge (Silver/Gold/Platinum — Platinum = #FFD700), ProgressBar to next tier in #FF7043 (X points to Gold). "How to Earn" expandable row. "Redeem Points" primary Button (opens RedeemBottomSheet with available vouchers). Transaction history SectionHeader. FlatList of transaction rows: icon (+ earn / − redeem), description, date right, +/− amount (#4CAF50 earn / #FF7043 redeem). GET /api/rewards/transactions.
+
+SavedAddressesScreen.tsx
+Address Cards matching CheckoutAddressScreen. Edit → opens AddressFormBottomSheet. Delete → swipe left. "Set Default" toggle. "+ Add New Address" dashed card. GET/POST/PATCH/DELETE /api/users/addresses.
+
+PaymentMethodsScreen.tsx
+Saved methods grouped: UPI IDs (with app icon), Debit/Credit Cards (masked number + card type logo), Wallets. "Set as Default" toggle per method. "Add New" section: UPI input row, "Add Card" Button (opens card form). DELETE to remove. Security note: "Card details secured with 256-bit encryption" grey footer.
+
+CouponsScreen.tsx
+Tab bar: Available | Used | Expired. Coupon Cards: dashed border (#FF7043 dash for available, grey for others), large discount amount Fraunces 28pt #FF7043, offer title bold, "Min order ₹XXX" grey, category restriction grey, expiry date (red if expiring soon), "Copy Code" Button (copies + toast "Copied!"). Used/expired cards greyed out. GET /api/users/coupons.
+
+ReferEarnScreen.tsx
+Illustration at top (share/gift graphic). "Refer & Earn" Fraunces 26pt bold. "Give ₹100, Get ₹100" subheading in #FF7043. How it works: 3 numbered step cards (Share Code → Friend Signs Up → Both Get Rewarded). Referral code Card: code in large Nunito_700Bold monospace on #F5F5F5 bg, "Copy" chip Button. Share via row: WhatsApp (green), SMS, Instagram, Copy Link — icon + label TouchableOpacity cells. "Friends Referred: X" stat + bonus earned. GET /api/users/referral.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NOTIFICATIONS, SUPPORT & SETTINGS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 5 screens in src/screens/settings/
+
+NotificationsScreen.tsx
+"Notifications" Fraunces 24pt + "Mark All Read" #FF7043 TouchableOpacity right. SectionList with date group headers (Today, Yesterday, This Week — grey caps 10pt). Notification rows: icon in colored rounded square (order=#FF7043 bg, community=#B2DFD8 bg, health=#4CAF50 bg, offer=#FF9800 bg), title Nunito_700Bold 13pt, subtitle grey 11pt, time right 10pt. Unread rows: #FFF8F5 bg + 3px #FF7043 left border. Read rows white. Swipe-left to delete. Tap navigates to relevant screen. GET /api/notifications + PATCH /api/notifications/read-all. Badge count managed in Zustand notifStore.
+
+NotifPreferencesScreen.tsx
+"Notification Settings" heading. SectionList groups: Order Updates, Offers & Deals, Community, Health Reminders, App Updates. Each row: colored icon + label Nunito_700Bold + subtitle grey + iOS-style Switch (track color #FF7043 when on). "Email Preferences" sub-section link. "SMS Preferences" sub-section link. PATCH /api/users/notification-preferences on toggle.
+
+HelpSupportScreen.tsx
+SearchBar "Search help topics..." at top. Quick Actions row: "Track Order" (map icon), "Return Item" (arrow-undo), "Cancel Order" (close-circle), "My Wallet" (wallet) — 4 icon+label cards in #F5F5F5 rounded tiles. FAQ Accordion list: grouped by topic (Orders, Payments, Products, Services, Community). Each topic header bold with chevron, expands to show Q&A list. Each Q&A: question bold, answer grey with links where applicable. Bottom sticky: "Still need help?" Card with "Chat with Us" primary Button (#FF7043) + "Call Support" outlined Button + "Email Us" ghost link.
+
+RaiseTicketScreen.tsx
+"Contact Support" heading. "Select Your Order" (FlatList of order mini-cards, tap to select — shows #FF7043 border when selected). "What's the issue?" dropdown/picker (Order not delivered, Wrong item, Damaged product, Payment issue, Other). Description TextInput multiline (#F5F5F5 bg, 150pt height). "Attach Photos" grid (4 cells, expo-image-picker). "Submit Ticket" primary Button. Calls POST /api/support/tickets. Confirmation screen: ticket ID in monospace, "We'll respond within 24 hours" + "Back to Help" Button.
+
+AppSettingsScreen.tsx
+Settings list (grouped SectionList). Appearance: Dark Mode toggle (#FF7043 when on — triggers theme context change), Language picker (English, Hindi). Privacy: Location Services toggle, Camera access, Notifications link. Account: Change Password link, Linked Accounts (Google/Apple), Delete Account (red text). About: App Version (from expo-constants), Privacy Policy (WebView link), Terms of Service (WebView link), Open Source Licenses link. Logout: large outlined Button #263238 at bottom.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONTENT & EDUCATION SCREENS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 4 Content screens in src/screens/content/
+
+LearnHubScreen.tsx
+"Learn" Fraunces 24pt. Topic filter chips: All, Nutrition, Grooming, Health, Training, Behaviour — active #FF7043 filled. Featured article: large Card (white, 200pt height) with Expo Image header, "EXPERT" Badge #B2DFD8, article title white Fraunces 20pt bold overlay, author name row at bottom. Article grid: horizontal scroll of smaller Cards (image top + category #FF7043 chip + title bold 13pt + read time 10pt grey). Video section: thumbnail cards with circular play button overlay in #FF7043. GET /api/content/articles.
+
+ArticleDetailScreen.tsx
+Full-bleed Expo Image header (220pt). Back arrow (floating, white circle bg) + share icon. Article title Fraunces 26pt bold (below image). Author row: PetAvatar small (48pt), "Dr. Priya Nair — Veterinarian" bold + "Vet Verified" #B2DFD8 badge. Read time + date grey. Body text Nunito_400Regular 15pt, line-height 1.7. Pull quotes: #FF7043 left border (4px), italic #FF7043 text. Inline images (rounded 12px). "Shop Products in this Article" SectionHeader + horizontal ProductCard scroll (products tagged in article by CMS). "You might also like" SectionHeader + article Cards. Bookmark IconButton in header (fills on tap, PATCH /api/content/bookmarks).
+
+BreedGuideScreen.tsx
+SearchBar "Search breeds..." at top. Species filter chips: Dogs, Cats, Birds, Fish. Breed Cards: Expo Image (wide, 120pt height, rounded), breed name Fraunces 18pt bold, country-of-origin grey, size/temperament/energy chips in #B2DFD8. Tap → Breed Detail Screen: full-bleed hero photo, breed name large, key stats 4-card row (Avg Weight, Height, Lifespan, Energy Level — each white Card, icon, value bold), Personality tags (#FFF3F0 chips), Common Health Issues accordion, "Best Food for this Breed" ProductCard horizontal scroll. GET /api/content/breeds.
+
+SavedArticlesScreen.tsx
+"Bookmarks" Fraunces 24pt. FlatList of saved articles: wide thumbnail (80×80 rounded) left, title bold 14pt, source + read time grey, bookmark icon (tap to remove — optimistic update). Empty state: bookmark illustration + "No saved articles yet" grey + "Explore Learn Hub" primary Button. GET /api/content/bookmarks.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+COMMUNITY — PAWCOMMUNITY (ALL 14 SCREENS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build these 14 Community screens in src/screens/community/
+
+CommunityFeedScreen.tsx
+"PawCommunity" Fraunces 24pt + search icon right.
+
+POST COMPOSER CARD (white, shadow.sm, mx:16, mb:12): Row: user PetAvatar (40pt) + "What's Your Pet Up To?" grey placeholder text (TouchableOpacity navigates to CreatePostScreen) + photo icon + video icon + "Post" #FF7043 pill Button.
+
+TAB BAR: Animated horizontal tabs: For You | Following | Q&A | Gallery | Events. Active tab #FF7043 underline indicator. Each tab renders different FlatList.
+
+STATS STRIP: "48K Members · 1.2K Posts Today · 96 Online" grey 10pt + green pulsing dot.
+
+POST CARDS (PostCard component, white, 16px radius, shadow.sm, mb:12):
+- Header: PetAvatar (40pt, colored tint bg), username Nunito_700Bold, "@handle · 2 hrs ago" grey 11pt, post type Badge (Photo=#B2DFD8, Q&A=#FFF3F0/#FF7043, Review=#E8F5E9) top-right, "..." more menu (report, block, share)
+- Media: full-width Expo Image (250pt height, rounded 12px bottom). Pet tag pill bottom-right of image: heart icon + pet name in white pill (matches reference)
+- Caption: 14pt body text, hashtags in #FF7043 bold (tappable → HashtagScreen)
+- Actions row: heart icon + like count (animated fill on tap via useMutation), comment bubble + count (navigates to PostDetailScreen), share icon, bookmark icon
+
+useInfiniteQuery for feed pagination. Pull-to-refresh. GET /api/community/posts.
+
+CreatePostScreen.tsx
+"Create Post" heading. Post type selector tabs: Photo | Video | Text | Question | Review — active tab = #FF7043 underline.
+
+Media picker area (Photo/Video mode): large dashed rounded box (200pt), camera icon + gallery icon + "Add up to 10 photos" text. expo-image-picker for gallery, expo-camera for camera. Selected media: horizontal scroll of chosen images with ✕ remove.
+
+Caption TextInput: multiline, #F5F5F5 bg, 12px radius, 100pt min-height, auto-grow.
+
+Tag a Pet: "Tag Your Pet" row → pet chip selector (user's registered pets as tappable chips, selected has #FF7043 border).
+
+Hashtags: "#" TextInput with live suggestions dropdown from GET /api/community/hashtags/suggest.
+
+Location: map-pin icon row → expo-location permission → show city/area.
+
+Audience: segmented control Public / Followers Only.
+
+"Post" primary Button top-right header (disabled if no content, loading state during upload). Uploads media to S3 first (presigned URL), then POST /api/community/posts.
+
+PostDetailScreen.tsx
+Matches FeedScreen PostCard design at top, full caption, all media in swipeable carousel. "X Comments" SectionHeader. Comments FlatList: PetAvatar, username bold, comment text, time, like + "Reply" link. Replies shown indented with grey left border. "View X more replies" #FF7043 link. Comment Input sticky at bottom: PetAvatar + TextInput + send Button (#FF7043 icon). Keyboard-avoiding. POST /api/community/posts/:id/comments.
+
+QAFeedScreen.tsx
+"Community Q&A" heading. Filter chips: All | Dogs | Cats | Health | Food | Behaviour. Tab: All Questions | Unanswered | Answered. Question Cards (white Card): PetAvatar + username, question title Nunito_700Bold 15pt, body preview 2-line clamp grey, tag chips (#B2DFD8), answer count + "Vet Verified" green badge (stethoscope icon + "Verified Answer" text if applicable), upvote count + chevron. "Ask a Question" FAB in #FF7043 bottom-right. GET /api/community/questions.
+
+AskQuestionScreen.tsx
+"Ask the Community" heading. Question title TextInput (large, prominent, 18pt). Details TextInput (multiline). Pet type chips: Dog / Cat / Bird / Fish / Other (active = #FF7043). Topic chips: Health, Nutrition, Behaviour, Training, Grooming, Other. Photo attachment (up to 3 images). Visibility toggle: Public / My Followers. "Also Ask a Vet" Card (#E0F2F1 bg): stethoscope icon + "Get expert advice" text + "Book Vet Consult" #FF7043 pill link. "Post Question" primary Button. POST /api/community/questions.
+
+QuestionDetailScreen.tsx
+Full question at top (matches QA card style but expanded). "Vet Verified Answer" Card if exists: #E0F2F1 tint bg, stethoscope icon, vet name + credentials bold, vet avatar, answer text, upvote count + "Mark as Helpful" Button. Community answers FlatList: PetAvatar, username, answer text, upvote count + thumbs-up (POST /api/community/answers/:id/upvote), "Reply" link. "Write an Answer" sticky bottom bar: TextInput + "Post Answer" #FF7043 Button.
+
+GalleryScreen.tsx
+"Gallery" Fraunces 24pt. Pet species filter chips. "Top This Week" horizontal scroll of 5 featured photos (tall 2:3 ratio Cards with gradient overlay + like count). Main: MasonryFlashList (2-column alternating heights) of pet photos. Each tile: Expo Image rounded 12px, like count bottom-left white text, pet species icon bottom-right. Tap → opens PostDetailScreen with full-screen media viewer (ImageViewer). GET /api/community/posts?type=photo.
+
+LeaderboardScreen.tsx
+"Top Pets" Fraunces 24pt + time filter chips (This Week / This Month / All Time). Podium section: 3 raised cards — 2nd place left (120pt height), 1st place center (150pt height, #FFD700 border), 3rd place right (110pt height). Each podium: pet photo circle, pet name bold, owner username, vote count. Animated score bars. Ranked list FlatList: rank number #FF7043 (1-3) or grey, pet photo circle, pet name + owner, vote count, "Vote" #FF7043 pill Button (1 vote per user per day, POST /api/community/leaderboard/vote/:pet_id). Animated rank change arrows.
+
+EventsScreen.tsx
+"Community Events" heading. Horizontal filter: Upcoming | Past. Event Cards (white, large rounded, shadow.md): Expo Image header (160pt, rounded top), event name Fraunces 18pt bold, date row (calendar icon + date+time), location row (pin icon + venue), "X going" attendance count, "Going" toggle Button (fills #FF7043 + check icon when active, calls POST /api/community/events/:id/rsvp). Upcoming events sorted by date. "Create Event" Button (org-verified users only). GET /api/community/events.
+
+UserPublicProfileScreen.tsx
+Receives user_id param. GET /api/users/:id/public. Same layout as ProfileScreen top section but: "Follow" primary #FF7043 Button + "Message" outlined Button instead of Edit. Followed state: Button changes to "Following" outlined. Following count / Followers count / Posts count stats row. Community badges row: "Top Contributor", "Vet Owner" etc. in colored chips. Photo grid (3-column, square tiles, IntersectionObserver-like lazy loading with FlashList). POST /api/community/follow/:user_id.
+
+FollowersScreen.tsx
+Tab bar: Followers | Following. SearchBar to filter list. FlatList of user rows: PetAvatar (48pt), display name Nunito_700Bold, "@handle" grey, "Mutual" grey 10pt chip if applicable, Follow/Unfollow Button (right, filled #FF7043 if not following, outlined grey if following). GET /api/users/:id/followers and /following.
+
+DirectMessagesScreen.tsx
+"Messages" Fraunces 24pt + compose icon right (→ new conversation search screen). SearchBar to filter conversations. Conversation FlatList: PetAvatar + online green dot, username bold, last message preview 1-line clamp grey, time right, unread count Badge (#FF7043 filled) if unread. Tap → DMConversationScreen.
+
+DMConversationScreen.tsx: Header: PetAvatar + username + online status. Messages FlatList (inverted for chat order). Sent bubbles: #FF7043 bg, white text, right side, 16px radius with bottom-right square. Received bubbles: #F5F5F5 bg, dark text, left side. Timestamp between message groups (grey centered 10pt). Product share: mini product Card in chat bubble format. Media message: Expo Image rounded in bubble. Bottom input: TextInput + photo icon + send icon Button (#FF7043). Real-time via WebSocket (FastAPI WebSocket endpoint) or polling every 3s. POST /api/community/messages.
+
+HashtagScreen.tsx
+"#[hashtagname]" Fraunces 24pt bold. "Follow" #FF7043 outlined Button (fills on follow). Post count + "X Posts this week" grey. 2-column MasonryFlashList of posts with this hashtag. "Related Hashtags" horizontal chip scroll at top. GET /api/community/hashtags/:tag/posts.
+
+MyCommunityActivityScreen.tsx
+"My Activity" heading. Top tab bar: My Posts | Saved | Questions | Answers | Liked. My Posts: 3-column photo grid (FlashList). Saved: FlatList of saved PostCards. Questions: FlatList of QuestionCards. Answers: FlatList of answered questions with user's answer preview. Liked: 2-column photo grid. All with empty states. GET /api/community/users/me/activity?type=.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BACKEND — PYTHON FASTAPI COMPLETE SETUP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Build the complete FastAPI backend in backend/
+
+requirements.txt:
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+sqlalchemy==2.0.29
+alembic==1.13.1
+psycopg2-binary==2.9.9
+redis==5.0.4
+pydantic==2.7.0
+pydantic-settings==2.2.1
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.9
+boto3==1.34.84
+twilio==9.0.4
+razorpay==1.4.1
+firebase-admin==6.5.0
+httpx==0.27.0
+celery==5.4.0
+flower==2.0.1
+pytest==8.1.1
+pytest-asyncio==0.23.6
+
+Database Models (SQLAlchemy):
+User: id, email, phone, name, handle, avatar_url, city, bio, is_verified, is_vet, hashed_password, google_id, created_at
+Pet: id, user_id(FK), name, species, breed, age_months, weight_kg, avatar_url, is_primary, created_at
+VaccinationRecord: id, pet_id(FK), vaccine_name, date, vet_name, next_due, certificate_url
+Product: id, name, brand_id(FK), category_id(FK), description, ingredients, how_to_use, base_price, discount_pct, stock, is_active, images(JSONB)
+ProductVariant: id, product_id(FK), variant_type, variant_value, price_modifier, stock
+Category: id, name, parent_id(FK, self-ref), pet_type, icon, image_url, display_order
+Cart: id, user_id(FK unique), created_at
+CartItem: id, cart_id(FK), product_id(FK), variant_id(FK nullable), quantity, added_at
+Order: id, user_id(FK), address_id(FK), payment_id(FK), status(enum), subtotal, discount, delivery_fee, taxes, total, delivery_slot, created_at
+OrderItem: id, order_id(FK), product_id(FK), variant_id(FK), quantity, unit_price, review_id(FK nullable)
+Address: id, user_id(FK), type(Home/Work/Other), full_name, phone, line1, line2, city, state, pincode, lat, lng, is_default
+Payment: id, order_id(FK), gateway, gateway_order_id, gateway_payment_id, amount, status, method, created_at
+Review: id, product_id(FK), user_id(FK), order_item_id(FK), rating, body, images(JSONB), is_verified_buyer, helpful_count, created_at
+ServiceBooking: id, user_id(FK), service_type(enum), provider_id(FK), pet_id(FK), date, time_slot, status, price, notes
+Post: id, user_id(FK), pet_id(FK nullable), type(photo/video/text/question/review), caption, media_urls(JSONB), location, audience(enum), like_count, comment_count, created_at
+Comment: id, post_id(FK), user_id(FK), parent_id(FK self-ref nullable), body, like_count, created_at
+Like: id, user_id(FK), target_type(post/comment/answer), target_id, created_at
+Follow: id, follower_id(FK), following_id(FK), created_at [unique together]
+Question: id, user_id(FK), pet_type, topic, title, body, media_urls(JSONB), upvote_count, answer_count, is_answered, vet_answer_id(FK nullable), created_at
+Answer: id, question_id(FK), user_id(FK), body, upvote_count, is_vet_verified, created_at
+Message: id, sender_id(FK), receiver_id(FK), body, media_url, is_read, created_at
+TailPointTransaction: id, user_id(FK), type(earn/redeem), amount, description, ref_order_id(FK nullable), created_at
+Coupon: id, code, discount_type(pct/fixed), discount_value, min_order, max_uses, used_count, expires_at, applicable_categories(JSONB)
+Notification: id, user_id(FK), type, title, body, data(JSONB), is_read, created_at
+Article: id, title, slug, author_id(FK), body_html, cover_url, category, pet_types(JSONB), read_time_mins, is_published, created_at
+BreedInfo: id, species, name, origin, weight_range, height_range, lifespan, energy_level, temperament(JSONB), health_issues(JSONB), image_url
+
+Auth Router (/api/auth):
+POST /register — hash password, create User + empty Cart, send welcome email via SES
+POST /login — verify password, return access_token (15min) + refresh_token (30days) in httpOnly cookie
+POST /refresh — rotate refresh token
+POST /logout — invalidate refresh token in Redis
+POST /otp/send — generate 6-digit OTP, store in Redis with TTL 10min, send via Twilio
+POST /otp/verify — verify OTP, mark phone verified
+POST /google — verify Google ID token, upsert user, return JWT
+
+All routers must include:
+- Pydantic v2 schemas for request/response validation
+- Proper HTTP status codes (201 for creates, 204 for deletes)
+- JWT auth dependency (get_current_user) protecting private routes
+- Pagination: limit/offset or cursor-based for lists
+- Proper error handling with HTTPException
+- Database session dependency injection
+- Comprehensive seed data in seed.py with 50+ products, 5 categories, 10 users, 20 posts
+
+main.py must include:
+CORS middleware (allow React Native origins), rate limiting middleware (slowapi), request logging middleware, global exception handler, lifespan event for DB connection + Redis init, all router includes with /api prefix, WebSocket endpoint for real-time chat at /ws/chat/{room_id}.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FINAL INSTRUCTIONS FOR REPLIT AGENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Final instructions to append at the end of your Replit prompt:
+
+IMPORTANT BUILD INSTRUCTIONS FOR REPLIT:
+
+1. Build order: Backend first (models → migrations → seed → routers → test endpoints), then Frontend (theme → components → navigation shell → screens one section at a time).
+
+2. Environment variables needed (.env):
+DATABASE_URL=postgresql://user:pass@localhost/tailohive
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=your-secret-key-min-32-chars
+JWT_REFRESH_SECRET=your-refresh-secret
+AWS_ACCESS_KEY_ID=xxx
+AWS_SECRET_ACCESS_KEY=xxx
+AWS_S3_BUCKET=tailohive-media
+AWS_REGION=ap-south-1
+TWILIO_ACCOUNT_SID=xxx
+TWILIO_AUTH_TOKEN=xxx
+TWILIO_PHONE_NUMBER=+1xxx
+RAZORPAY_KEY_ID=xxx
+RAZORPAY_KEY_SECRET=xxx
+GOOGLE_CLIENT_ID=xxx
+FIREBASE_SERVICE_ACCOUNT_JSON=xxx
+EXPO_PUBLIC_API_URL=http://localhost:8000
+
+3. Every screen must have:
+   - Loading state (SkeletonLoader component)
+   - Error state (error Card with retry Button)
+   - Empty state (EmptyState component with illustration)
+   - Real API integration (no static/hardcoded data — use seed DB)
+
+4. Performance requirements:
+   - Use FlashList (not FlatList) for all large lists
+   - Expo Image (not Image) for all images with caching
+   - React.memo on ProductCard, PostCard, CategoryTile
+   - useCallback on all FlatList renderItem functions
+   - useInfiniteQuery for all paginated lists
+
+5. The app must launch with:
+   - npx expo start (frontend)
+   - uvicorn main:app --reload (backend)
+   - Both running simultaneously in Replit with run.sh
+
+6. Design must match exactly:
+   Primary #FF7043, Secondary #B2DFD8, Tertiary #263238
+   Fraunces bold serif for display text
+   Nunito for all body/UI text
+   All buttons are pill-shaped (borderRadius: 9999)
+   All cards are white with borderRadius 16-20 and shadow.md
+   Bottom nav: Home, Shop, Community, Profile — 4 tabs only
+   Active tab: #FF7043 icon + label, inactive: #BDBDBD
+
+7. Community tab is a key differentiator — give it equal priority to the Shop tab. The PawCommunity feed should feel like Instagram meets Reddit for pet lovers. Every community interaction (like, comment, follow, post) must be functional with real API calls.
+
+8. Pet Profile screen must match the reference: large pet photo, verified badge in #FF7043, stats pills row (Age, Weight, Badges), My Favorites horizontal scroll, Curated Wardrobe 2×2 grid with featured outfit card.
+
+Build the entire application end-to-end. Do not stop after partial implementation — complete all 72 screens, all API endpoints, run migrations, seed the database, and ensure the app runs with real data.
+
